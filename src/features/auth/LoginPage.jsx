@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Field, TextInput } from '@/components/ui/Field'
 import { Mark } from '@/components/Mark'
 import { InviteOnlyNotice } from './InviteOnlyNotice'
+import { Segmented } from '@/components/ui/Segmented'
 import { describeLoginError } from './loginErrors'
 
 function GoogleIcon() {
@@ -23,6 +24,8 @@ function GoogleIcon() {
 export default function LoginPage() {
   const { session } = useSession()
   const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [mode, setMode] = useState('password')
   const [status, setStatus] = useState(() => {
     // OAuth errors (e.g. an uninvited Google account) come back in the URL
     const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search)
@@ -32,14 +35,24 @@ export default function LoginPage() {
 
   if (session) return <Navigate to="/" replace />
 
+  async function signInPassword() {
+    if (!password) return setStatus({ kind: 'error', message: 'Isi password dulu.' })
+    setStatus({ kind: 'sending' })
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    if (error) console.error(error)
+    setStatus(error ? describeLoginError(error) : { kind: 'idle' })
+  }
+
   async function sendLink(e) {
     e.preventDefault()
     if (!email.trim()) return setStatus({ kind: 'error', message: 'Isi email dulu.' })
+    if (mode === 'password') return signInPassword()
     setStatus({ kind: 'sending' })
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
     })
+    if (error) console.error(error)
     setStatus(error ? describeLoginError(error) : { kind: 'sent' })
   }
 
@@ -69,14 +82,26 @@ export default function LoginPage() {
           </div>
         ) : (
           <form onSubmit={sendLink} className="mt-8 flex flex-col gap-4" noValidate>
+            <Segmented label="Cara masuk" value={mode} className="w-full [&>button]:flex-1"
+              onChange={(m) => { setMode(m); setStatus({ kind: 'idle' }) }}
+              options={[{ value: 'password', label: 'Password' }, { value: 'link', label: 'Tautan email' }]} />
             <Field label="Email" error={status.kind === 'error' ? status.message : undefined}>
               {({ id, describedBy, invalid }) => (
                 <TextInput id={id} type="email" autoComplete="email" inputMode="email" placeholder="nama@email.com"
                   value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={describedBy} aria-invalid={invalid} />
               )}
             </Field>
+            {mode === 'password' && (
+              <Field label="Password">
+                {({ id }) => (
+                  <TextInput id={id} type="password" autoComplete="current-password" value={password}
+                    onChange={(e) => setPassword(e.target.value)} />
+                )}
+              </Field>
+            )}
             {status.kind === 'invite-only' && <InviteOnlyNotice email={email} />}
-            <Button type="submit" size="lg" loading={status.kind === 'sending'}>Kirim tautan masuk</Button>
+            <Button type="submit" size="lg" loading={status.kind === 'sending'}>{mode === 'password' ? 'Masuk' : 'Kirim tautan masuk'}</Button>
+            {mode === 'password' && <p className="-mt-1 text-sm text-muted">Lupa password? Pakai tautan email, atau minta pemilik mengaturnya ulang.</p>}
             <div className="flex items-center gap-3 text-sm text-muted" aria-hidden>
               <span className="h-px flex-1 bg-rule" />atau<span className="h-px flex-1 bg-rule" />
             </div>

@@ -11,3 +11,12 @@ test('rate limit gets a friendly message', () => {
 test('anything else gets a generic recovery message', () => {
   expect(describeLoginError({ message: 'boom' }).message).toMatch(/coba lagi/)
 })
+
+test('wrong email or password', () => {
+  expect(describeLoginError({ status: 400, code: 'invalid_credentials', message: 'Invalid login credentials' }))
+    .toEqual({ kind: 'error', message: 'Email atau password salah.' })
+})
+test('unconfirmed user', () => {
+  expect(describeLoginError({ code: 'email_not_confirmed', message: 'Email not confirmed' }).message)
+    .toMatch(/belum dikonfirmasi/)
+})
