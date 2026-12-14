@@ -13,7 +13,7 @@ import { SuggestionBanner } from '@/features/grid/SuggestionBanner'
 import { logs, suggestions, today, tree } from './fixtures'
 
 const screens = {}
-export const register = (name, C) => { screens[name] = C }
+const register = (name, C) => { screens[name] = C }
 
 function GridScreen() {
   const [zoomed, setZoomed] = useState(new URLSearchParams(location.search).get('zoom') ? 0 : null)
@@ -34,8 +34,6 @@ function GridScreen() {
 register('grid', GridScreen)
 
 const name = new URLSearchParams(location.search).get('s') ?? 'grid'
-const modules = import.meta.glob('./screens/*.jsx', { eager: true })
-void modules
 const Screen = screens[name] ?? (() => <p>unknown screen</p>)
 createRoot(document.getElementById('root')).render(
   <QueryClientProvider client={new QueryClient()}><MemoryRouter><Screen /></MemoryRouter></QueryClientProvider>,
