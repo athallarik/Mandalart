@@ -10,6 +10,7 @@ import { Toaster } from '@/components/ui/Toaster'
 import LoginPage from '@/features/auth/LoginPage'
 
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
+const HomePage = lazy(() => import('@/features/grid/HomePage'))
 const CreateMandalartWizard = lazy(() => import('@/features/wizard/CreateMandalartWizard'))
 const Placeholder = ({ name }) => <main className="p-6 text-muted">{name}</main>
 
@@ -24,7 +25,7 @@ export default function App() {
                 <Route path="/login" element={<LoginPage />} />
                 <Route element={<RequireAuth />}>
                   <Route element={<AppShell />}>
-                    <Route path="/" element={<Placeholder name="Mandalart" />} />
+                    <Route path="/" element={<HomePage />} />
                     <Route path="/catat" element={<Placeholder name="Catat" />} />
                     <Route path="/aksi/:id" element={<Placeholder name="Aksi" />} />
                     <Route path="/arsip" element={<Placeholder name="Arsip" />} />
