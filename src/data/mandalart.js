@@ -1,0 +1,89 @@
+import supabase from '@/lib/supabase'
+import { toMandalartTree } from './mappers'
+
+const TREE = '*, aspects(*, actions(*, target_history(target, effective_from)))'
+
+async function one(query, tz) {
+  const { data, error } = await query
+  if (error) throw error
+  return data ? toMandalartTree(data, tz) : null
+}
+
+export const fetchActiveMandalart = (tz) =>
+  one(supabase.from('mandalarts').select(TREE).eq('status', 'active').maybeSingle(), tz)
+
+export const fetchMandalart = (id, tz) =>
+  one(supabase.from('mandalarts').select(TREE).eq('id', id).maybeSingle(), tz)
+
+export async function fetchArchivedMandalarts() {
+  const { data, error } = await supabase
+    .from('mandalarts').select('id, goal, period_start, period_end, archived_at')
+    .eq('status', 'archived').order('archived_at', { ascending: false })
+  if (error) throw error
+  return data.map((m) => ({ id: m.id, goal: m.goal, periodStart: m.period_start, periodEnd: m.period_end, archivedAt: m.archived_at }))
+}
+
+/**
+ * Create a mandalart with its aspects and actions from a wizard draft.
+ * @param {{goal: string, periodStart: string, periodEnd: string, aspects: {position: number, title: string, actions: {position: number, title: string, type: string, unit?: string, target?: number}[]}[]}} draft
+ * @param {string} today effective date for initial targets
+ */
+export async function createMandalart(draft, today) {
+  const { data: m, error } = await supabase.from('mandalarts')
+    .insert({ goal: draft.goal.trim(), period_start: draft.periodStart, period_end: draft.periodEnd })
+    .select('id').single()
+  if (error) throw error
+  for (const a of draft.aspects) {
+    if (!a.title?.trim()) continue
+    const aspectId = await saveAspect(m.id, a.position, a.title)
+    for (const act of a.actions ?? []) {
+      if (!act.title?.trim()) continue
+      await createAction(aspectId, act, today)
+    }
+  }
+  return m.id
+}
+
+/** Insert or rename the aspect in a slot; returns its id. */
+export async function saveAspect(mandalartId, position, title) {
+  const { data, error } = await supabase.from('aspects')
+    .upsert({ mandalart_id: mandalartId, position, title: title.trim() }, { onConflict: 'mandalart_id,position' })
+    .select('id').single()
+  if (error) throw error
+  return data.id
+}
+
+export async function createAction(aspectId, { position, title, type, unit, target }, today) {
+  const { data, error } = await supabase.rpc('create_action', {
+    p_aspect_id: aspectId, p_position: position, p_title: title.trim(), p_type: type,
+    p_unit: unit?.trim() || null, p_target: type === 'numeric' ? Number(target) : null, p_effective_from: today,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function updateAction(id, patch) {
+  const row = {}
+  if (patch.title !== undefined) row.title = patch.title.trim()
+  if (patch.unit !== undefined) row.unit = patch.unit?.trim() || null
+  if (patch.completed !== undefined) row.completed_at = patch.completed ? new Date().toISOString() : null
+  const { error } = await supabase.from('actions').update(row).eq('id', id)
+  if (error) throw error
+}
+
+export async function removeAction(id) {
+  const { error } = await supabase.from('actions').update({ removed_at: new Date().toISOString() }).eq('id', id)
+  if (error) throw error
+}
+
+export async function setTarget(actionId, target, reason, effectiveFrom) {
+  const { error } = await supabase.rpc('set_target', {
+    p_action_id: actionId, p_target: target, p_reason: reason, p_effective_from: effectiveFrom,
+  })
+  if (error) throw error
+}
+
+export async function archiveMandalart(id) {
+  const { error } = await supabase.rpc('archive_mandalart', { p_id: id })
+  if (error) throw error
+}
