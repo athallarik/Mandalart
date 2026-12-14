@@ -13,8 +13,9 @@ const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
 const HomePage = lazy(() => import('@/features/grid/HomePage'))
 const DailyLogPage = lazy(() => import('@/features/log/DailyLogPage'))
 const ActionDetailPage = lazy(() => import('@/features/action/ActionDetailPage'))
+const ArchiveListPage = lazy(() => import('@/features/archive/ArchiveListPage'))
+const ArchiveViewPage = lazy(() => import('@/features/archive/ArchiveViewPage'))
 const CreateMandalartWizard = lazy(() => import('@/features/wizard/CreateMandalartWizard'))
-const Placeholder = ({ name }) => <main className="p-6 text-muted">{name}</main>
 
 export default function App() {
   return (
@@ -30,8 +31,8 @@ export default function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/catat" element={<DailyLogPage />} />
                     <Route path="/aksi/:id" element={<ActionDetailPage />} />
-                    <Route path="/arsip" element={<Placeholder name="Arsip" />} />
-                    <Route path="/arsip/:id" element={<Placeholder name="Arsip" />} />
+                    <Route path="/arsip" element={<ArchiveListPage />} />
+                    <Route path="/arsip/:id" element={<ArchiveViewPage />} />
                     <Route path="/pengaturan" element={<SettingsPage />} />
                   </Route>
                   <Route path="/buat" element={<CreateMandalartWizard />} />

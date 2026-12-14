@@ -32,3 +32,14 @@ export function streak(active, today) {
   return n
 }
 
+
+/** Longest run of consecutive active days within [from, to]. */
+export function longestStreak(active, from, to) {
+  let best = 0
+  let run = 0
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    run = active.has(d) ? run + 1 : 0
+    if (run > best) best = run
+  }
+  return best
+}

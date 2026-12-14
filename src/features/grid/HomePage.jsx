@@ -14,6 +14,10 @@ import { MobileGrid } from './MobileGrid'
 import { GridHeader } from './GridHeader'
 import { SuggestionBanner } from './SuggestionBanner'
 import { AddActionDialog, AspectSummaryDialog, AspectTitleDialog } from './GridDialogs'
+import { isPeriodOver, periodSummary } from '@/domain/summary'
+import { Button } from '@/components/ui/Button'
+import { PeriodSummary } from '@/features/archive/PeriodSummary'
+import { ArchiveDialog } from '@/features/archive/ArchiveDialog'
 
 export default function HomePage() {
   const today = useToday()
@@ -22,6 +26,8 @@ export default function HomePage() {
   const { data: tree, isLoading, isError, refetch } = useActiveMandalart()
   const from = tree ? maxDate(tree.periodStart, addDays(today, -(LOG_WINDOW_DAYS - 1))) : null
   const logs = useLogs(tree, from, today)
+  const over = tree ? isPeriodOver(tree, today) : false
+  const fullLogs = useLogs(over ? tree : null, tree?.periodStart, tree?.periodEnd)
   const suggestions = useSuggestions(tree)
   useSuggestionSync(tree, logs.data ? logs.byAction : null, suggestions.data, today)
 
@@ -34,6 +40,8 @@ export default function HomePage() {
     pending: new Map(pendingRows.map((s) => [s.action_id, s.kind])),
   }), [tree, logs.byAction, today, pendingRows])
   const streak = useMemo(() => (tree ? streakOf(activeDates(logs.data ?? [], allActions(tree)), today) : 0), [tree, logs.data, today])
+
+  const summary = over && fullLogs.data ? periodSummary(tree, fullLogs.byAction, { ...tree, today }) : null
 
   if (isLoading) return <Page><Skeleton className="mb-6 h-16 w-2/3" /><Skeleton className="aspect-square w-full max-w-3xl" /></Page>
   if (isError) return <Page title="Gagal memuat"><p className="text-muted">Periksa koneksi, lalu <button className="font-medium text-kon underline underline-offset-4" onClick={() => refetch()}>muat ulang</button>.</p></Page>
@@ -52,14 +60,28 @@ export default function HomePage() {
   return (
     <Page>
       <GridHeader tree={tree} today={today} streak={streak} todayCount={model.today} />
-      <SuggestionBanner items={banner} />
+      {over ? (
+        <div className="mb-8 flex flex-col gap-4">
+          <div className="flex flex-col gap-3 rounded-[var(--radius-panel)] border border-kon/30 bg-kon-tint p-4 sm:flex-row sm:items-center">
+            <p className="flex-1"><span className="font-bold">Periode ini sudah selesai.</span> <span className="text-muted">Lihat ringkasannya, lalu mulai Mandalart berikutnya.</span></p>
+            <Button onClick={() => setDialog({ kind: 'archive' })}>Arsipkan & mulai baru</Button>
+          </div>
+          {summary && <PeriodSummary tree={tree} summary={summary} />}
+        </div>
+      ) : <SuggestionBanner items={banner} />}
       <div className="mx-auto max-w-[56rem]">
         {desktop
-          ? <MandalartGrid model={model} {...handlers} />
-          : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} {...handlers} />}
+          ? <MandalartGrid model={model} readOnly={over} {...handlers} />
+          : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} readOnly={over} {...handlers} />}
         <Legend />
+        {!over && (
+          <div className="mt-10 flex justify-center">
+            <Button variant="quiet" size="sm" onClick={() => setDialog({ kind: 'archive', early: true })}>Akhiri periode lebih awal</Button>
+          </div>
+        )}
       </div>
 
+      {dialog?.kind === 'archive' && <ArchiveDialog tree={tree} early={dialog.early} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'add-action' && <AddActionDialog target={dialog} today={today} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'aspect-title' && <AspectTitleDialog mandalartId={tree.id} slot={dialog.slot} initial={dialog.initial} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'aspect' && (

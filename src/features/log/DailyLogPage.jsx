@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
+import { isPeriodOver } from '@/domain/summary'
 import { addDays } from '@/domain/dates'
 import { isAchieved } from '@/domain/achievement'
 import { formatWeekday } from '@/lib/format'
@@ -25,6 +26,18 @@ export default function DailyLogPage() {
 
   if (isLoading) return <Page title="Catat"><Skeleton className="h-96" /></Page>
   if (!tree) return <Navigate to="/buat" replace />
+
+  if (isPeriodOver(tree, today)) {
+    return (
+      <Page title="Catat" width="max-w-2xl">
+        <div className="rounded-[var(--radius-panel)] border border-rule bg-surface p-5">
+          <p className="font-bold">Periode sudah selesai</p>
+          <p className="mt-1 text-muted">Mandalart ini berakhir dan tidak bisa dicatat lagi. Lihat ringkasannya lalu mulai periode baru.</p>
+          <Link to="/" className="mt-3 inline-block font-medium text-kon underline underline-offset-4">Lihat ringkasan</Link>
+        </div>
+      </Page>
+    )
+  }
 
   const tally = dailyTally(tree, logs.byAction, date)
   const readOnly = !isEditable(date, today)
