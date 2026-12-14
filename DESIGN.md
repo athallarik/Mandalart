@@ -47,3 +47,10 @@ Text on level-4 uses `--on-level-strong`, on level-3 `--on-level-3` (light text 
 ## Hard rules (anti-slop)
 
 No purple/blue gradients, no gradient text, no glassmorphism, no emoji icons (Lucide only, 1.75 stroke), no same-size icon-card grids, no eyebrow labels above headings, no hero metrics, no side-stripe callouts, no red for missed days, no modal where an inline control works, no Inter/system display voice.
+
+## v1.1 — Dye per aspect (redesign after first use)
+
+- Each of the 8 aspect slots owns a natural-dye hue (ai indigo, asagi teal, matcha, yamabuki gold, fuji wisteria, beni rose, sora sky, kuri chestnut), defined in OKLCH in `tokens.css` (`[data-hue]`, `.dye[data-level]`). Consistency = depth of that hue; aspect cells always show their hue solid with a consistency meter. Vermilion stays reserved for the hanko.
+- Goal cell is the ink anchor (dark slate in dark mode).
+- Home = header + **Today card** (segment per action in its aspect hue, streak, "Catat sekarang") + grid; desktop puts the Today card in a sticky right column.
+- Motion: one entrance wave over the grid (`.cell-in`, 7 ms non-uniform stagger), spring fill of today segments, tab-bar pill, hanko stamp + 12 ms haptic when a target is reached.

@@ -14,6 +14,7 @@ export function rowsForDate(tree, date) {
     .filter((a) => a.title)
     .map((a) => ({
       id: a.id,
+      slot: a.position,
       title: a.title,
       actions: a.actions.filter((x) => x
         && x.createdOn <= date

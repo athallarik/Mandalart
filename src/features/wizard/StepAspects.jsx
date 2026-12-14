@@ -18,11 +18,11 @@ export function StepAspects({ draft, setDraft }) {
               <span className="line-clamp-4 text-balance">{draft.goal}</span>
             </div>
           ) : (
-            <label key={slot} style={{ '--o': slot }} className={cn(
+            <label key={slot} data-hue={slot} style={{ '--o': slot }} className={cn(
               'order-[var(--o)] flex flex-col sm:order-none sm:min-h-24 gap-1 rounded-[var(--radius-cell)] border bg-surface p-3 transition-[border-color] duration-150 focus-within:border-kon',
               draft.aspects[slot].title.trim() ? 'border-rule-strong' : 'border-dashed border-rule-strong',
             )}>
-              <span className="text-xs font-medium text-muted tabular">Aspek {slot + 1}</span>
+              <span className="flex items-center gap-1.5 text-xs font-medium text-muted tabular"><span className="dye-dot size-2 rounded-full" aria-hidden />Aspek {slot + 1}</span>
               <input
                 value={draft.aspects[slot].title}
                 maxLength={40}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { AnimatePresence } from 'motion/react'
 import { toast } from 'sonner'
@@ -13,16 +13,22 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Hanko } from '@/features/grid/Hanko'
 import { useUpdateAction } from '@/data/hooks'
 
-export function LogRow({ action, log, date, today, onLog, readOnly }) {
+export function LogRow({ action, log, date, today, onLog, readOnly, hue }) {
   const achieved = isAchieved(action, log, date)
   const target = action.type === 'numeric' ? targetOn(action.targetHistory, date) : null
+  const was = useRef(achieved)
+  useEffect(() => {
+    // a short tap of haptic feedback the moment a target is reached (phones that support it)
+    if (achieved && !was.current) navigator.vibrate?.(12)
+    was.current = achieved
+  }, [achieved])
 
   return (
-    <li className={cn(
-      'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-panel)] border px-4 py-3 transition-[background-color,border-color] duration-200',
-      achieved ? 'border-kon/25 bg-kon-tint' : 'border-rule bg-surface',
+    <li data-hue={hue} className={cn(
+      'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-panel)] border px-3 py-2.5 transition-[background-color,border-color] duration-300 sm:px-4 sm:py-3',
+      achieved ? 'dye-tint border-transparent' : 'border-rule bg-surface',
     )}>
-      <div className="flex min-w-0 flex-1 basis-48 items-center gap-2">
+      <div className="flex min-w-0 flex-1 basis-32 items-center gap-2.5">
         <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
           <AnimatePresence mode="popLayout" initial={false}>
             {achieved

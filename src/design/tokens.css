@@ -58,3 +58,45 @@
     color-scheme: dark;
   }
 }
+
+/* ── Dye system: each aspect slot has its own natural-dye hue; consistency = depth of dye ── */
+:root {
+  --dl1: 0.945; --dc1: 0.032;
+  --dl2: 0.875; --dc2: 0.07;
+  --dl3: 0.72;  --dc3: 0.12;
+  --dl4: 0.47;  --dc4: 0.13;
+  --dt1: var(--ink); --dt2: var(--ink); --dt3: var(--ink); --dt4: #fffdf8;
+  --cell-empty: #efe9de;
+  --goal-bg: #1f1c18;
+  --goal-ink: #f6f2ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dl1: 0.29; --dc1: 0.04;
+    --dl2: 0.37; --dc2: 0.075;
+    --dl3: 0.5;  --dc3: 0.115;
+    --dl4: 0.7;  --dc4: 0.11;
+    --dt1: #ece6da; --dt2: #ece6da; --dt3: #f6f2ea; --dt4: #14161b;
+    --cell-empty: #1c1f26;
+    --goal-bg: #2b2f39;
+    --goal-ink: #f6f2ea;
+  }
+}
+[data-hue='0'] { --h: 264; } /* ai — indigo */
+[data-hue='1'] { --h: 195; } /* asagi — teal */
+[data-hue='2'] { --h: 140; } /* matcha — green */
+[data-hue='3'] { --h: 78; }  /* yamabuki — gold */
+[data-hue='4'] { --h: 305; } /* fuji — wisteria */
+[data-hue='5'] { --h: 8; }   /* beni — rose */
+[data-hue='6'] { --h: 232; } /* sora — sky */
+[data-hue='7'] { --h: 48; }  /* kuri — chestnut */
+
+.dye { background-color: var(--cell-empty); color: var(--ink); }
+.dye[data-level='1'] { background-color: oklch(var(--dl1) var(--dc1) var(--h)); color: var(--dt1); }
+.dye[data-level='2'] { background-color: oklch(var(--dl2) var(--dc2) var(--h)); color: var(--dt2); }
+.dye[data-level='3'] { background-color: oklch(var(--dl3) var(--dc3) var(--h)); color: var(--dt3); }
+.dye[data-level='4'] { background-color: oklch(var(--dl4) var(--dc4) var(--h)); color: var(--dt4); }
+.dye-solid { background-color: oklch(var(--dl4) var(--dc4) var(--h)); color: var(--dt4); }
+.dye-ink { color: oklch(calc(var(--dl4) - 0.02) var(--dc4) var(--h)); }
+.dye-tint { background-color: oklch(var(--dl1) var(--dc1) var(--h)); }
+.dye-dot { background-color: oklch(var(--dl3) var(--dc3) var(--h)); }

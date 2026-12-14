@@ -60,7 +60,9 @@ export default function ActionDetailPage() {
   return (
     <Page width="max-w-3xl">
       <Link to={archivedId ? `/arsip/${archivedId}` : '/'} className="mb-4 inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-kon">
-        <ArrowLeft className="size-4" aria-hidden />{aspect?.title ?? 'Kembali'}
+        <ArrowLeft className="size-4" aria-hidden />
+        {aspect && <span data-hue={aspect.position} className="dye-dot size-2.5 rounded-full" aria-hidden />}
+        {aspect?.title ?? 'Kembali'}
       </Link>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0">

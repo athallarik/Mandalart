@@ -13,6 +13,7 @@ import { MandalartGrid } from './MandalartGrid'
 import { MobileGrid } from './MobileGrid'
 import { GridHeader } from './GridHeader'
 import { SuggestionBanner } from './SuggestionBanner'
+import { TodayCard } from './TodayCard'
 import { AddActionDialog, AspectSummaryDialog, AspectTitleDialog } from './GridDialogs'
 import { isPeriodOver, periodSummary } from '@/domain/summary'
 import { Button } from '@/components/ui/Button'
@@ -57,29 +58,44 @@ export default function HomePage() {
     onAddAspect: (slot) => setDialog({ kind: 'aspect-title', slot }),
   }
 
+  const grid = desktop
+    ? <MandalartGrid model={model} readOnly={over} {...handlers} />
+    : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} readOnly={over} {...handlers} />
+
   return (
-    <Page>
-      <GridHeader tree={tree} today={today} streak={streak} todayCount={model.today} />
-      {over ? (
-        <div className="mb-8 flex flex-col gap-4">
-          <div className="flex flex-col gap-3 rounded-[var(--radius-panel)] border border-kon/30 bg-kon-tint p-4 sm:flex-row sm:items-center">
-            <p className="flex-1"><span className="font-bold">Periode ini sudah selesai.</span> <span className="text-muted">Lihat ringkasannya, lalu mulai Mandalart berikutnya.</span></p>
-            <Button onClick={() => setDialog({ kind: 'archive' })}>Arsipkan & mulai baru</Button>
+    <Page width="max-w-[84rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-5 lg:col-start-1">
+          <GridHeader tree={tree} today={today} />
+          <div className="flex flex-col gap-4 lg:hidden">
+            {over ? null : <TodayCard model={model} streak={streak} today={today} />}
+            {!over && <SuggestionBanner items={banner} />}
           </div>
-          {summary && <PeriodSummary tree={tree} summary={summary} />}
+          {over && (
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 rounded-[var(--radius-panel)] border border-kon/30 bg-kon-tint p-4 sm:flex-row sm:items-center">
+                <p className="flex-1"><span className="font-bold">Periode ini sudah selesai.</span> <span className="text-muted">Lihat ringkasannya, lalu mulai Mandalart berikutnya.</span></p>
+                <Button onClick={() => setDialog({ kind: 'archive' })}>Arsipkan & mulai baru</Button>
+              </div>
+              {summary && <PeriodSummary tree={tree} summary={summary} />}
+            </div>
+          )}
+          {grid}
+          <Legend />
         </div>
-      ) : <SuggestionBanner items={banner} />}
-      <div className="mx-auto max-w-[56rem]">
-        {desktop
-          ? <MandalartGrid model={model} readOnly={over} {...handlers} />
-          : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} readOnly={over} {...handlers} />}
-        <Legend />
-        {!over && (
-          <div className="mt-10 flex justify-center">
-            <Button variant="quiet" size="sm" onClick={() => setDialog({ kind: 'archive', early: true })}>Akhiri periode lebih awal</Button>
-          </div>
-        )}
+        <aside className="hidden flex-col gap-4 lg:sticky lg:top-20 lg:flex lg:self-start">
+          {!over && <TodayCard model={model} streak={streak} today={today} />}
+          {!over && <SuggestionBanner items={banner} />}
+          {!over && (
+            <Button variant="quiet" size="sm" className="self-start" onClick={() => setDialog({ kind: 'archive', early: true })}>Akhiri periode lebih awal</Button>
+          )}
+        </aside>
       </div>
+      {!over && (
+        <div className="mt-10 flex justify-center lg:hidden">
+          <Button variant="quiet" size="sm" onClick={() => setDialog({ kind: 'archive', early: true })}>Akhiri periode lebih awal</Button>
+        </div>
+      )}
 
       {dialog?.kind === 'archive' && <ArchiveDialog tree={tree} early={dialog.early} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'add-action' && <AddActionDialog target={dialog} today={today} onClose={() => setDialog(null)} />}
@@ -94,10 +110,10 @@ export default function HomePage() {
 
 function Legend() {
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted">
-      <span className="flex items-center gap-1.5">
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted">
+      <span className="flex items-center gap-1.5" data-hue="0">
         Konsistensi 7 hari
-        {[1, 2, 3, 4].map((l) => <span key={l} className="size-3 rounded-[3px]" style={{ backgroundColor: `var(--level-${l})` }} aria-hidden />)}
+        <span className="flex gap-0.5" aria-hidden>{[1, 2, 3, 4].map((l) => <span key={l} data-level={l} className="dye size-3 rounded-[3px]" />)}</span>
         <span className="sr-only">: makin pekat makin konsisten</span>
       </span>
       <span className="flex items-center gap-1.5">

@@ -15,18 +15,26 @@ import { logs, suggestions, today, tree } from './fixtures'
 const screens = {}
 const register = (name, C) => { screens[name] = C }
 
+import { TodayCard } from '@/features/grid/TodayCard'
+const sparse = { ...tree, goal: 'Jadi manusia terbaik', aspects: tree.aspects.map((a, i) => (i === 0 ? { ...a, title: 'Kesehatan', actions: [null, null, null, { ...tree.aspects[1].actions[0], title: 'Tidur' }, null, null, null, null] } : { id: null, position: i, title: null, actions: Array(8).fill(null), removedActions: [] })) }
 function GridScreen() {
-  const [zoomed, setZoomed] = useState(new URLSearchParams(location.search).get('zoom') ? 0 : null)
-  const model = buildGridModel(tree, indexLogs(logs), { today, from: addDays(today, -6), to: today, pending: new Map([['a1', 'up']]) })
+  const q = new URLSearchParams(location.search)
+  const t = q.get('sparse') ? sparse : tree
+  const [zoomed, setZoomed] = useState(q.get('zoom') ? 0 : null)
+  const model = buildGridModel(t, indexLogs(logs), { today, from: addDays(today, -6), to: today, pending: new Map([['a1', 'up']]) })
   const noop = () => {}
   const desktop = window.innerWidth >= 768
+  const banner = <SuggestionBanner items={t === tree ? [{ suggestion: suggestions[0], action: tree.aspects[0].actions[0] }] : []} />
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 md:px-6 md:pt-8">
-      <GridHeader tree={tree} today={today} streak={6} todayCount={model.today} />
-      <SuggestionBanner items={[{ suggestion: suggestions[0], action: tree.aspects[0].actions[0] }]} />
-      <div className="mx-auto max-w-[56rem]">
-        {desktop ? <MandalartGrid model={model} onAction={noop} onAspect={noop} onAddAction={noop} onAddAspect={noop} />
-          : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} onAction={noop} onAddAction={noop} onAddAspect={noop} />}
+    <main className="mx-auto max-w-[84rem] px-4 pb-10 pt-6 md:px-6 md:pt-8">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-5">
+          <GridHeader tree={t} today={today} />
+          <div className="flex flex-col gap-4 lg:hidden"><TodayCard model={model} streak={6} today={today} />{banner}</div>
+          {desktop ? <MandalartGrid model={model} onAction={noop} onAspect={noop} onAddAction={noop} onAddAspect={noop} />
+            : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} onAction={noop} onAddAction={noop} onAddAspect={noop} />}
+        </div>
+        <aside className="hidden flex-col gap-4 lg:flex"><TodayCard model={model} streak={6} today={today} />{banner}</aside>
       </div>
     </main>
   )
@@ -49,8 +57,8 @@ function LogScreen() {
       <div className="mt-6 flex flex-col gap-8">
         {rowsForDate(tree, today).slice(0, 3).map((g) => (
           <section key={g.id}>
-            <h2 className="mb-3 text-[1.125rem] font-bold">{g.title}</h2>
-            <ul className="flex flex-col gap-2">{g.actions.map((a) => <LogRow key={a.id} action={a} log={by.get(a.id)?.get(today)} date={today} today={today} onLog={onLog} />)}</ul>
+            <h2 data-hue={g.slot} className="mb-2.5 flex items-center gap-2.5 text-[1.0625rem] font-bold"><span className="dye-solid grid size-7 place-items-center rounded-[8px] text-xs">{g.slot + 1}</span>{g.title}</h2>
+            <ul className="flex flex-col gap-2">{g.actions.map((a) => <LogRow key={a.id} hue={g.slot} action={a} log={by.get(a.id)?.get(today)} date={today} today={today} onLog={onLog} />)}</ul>
           </section>
         ))}
       </div>

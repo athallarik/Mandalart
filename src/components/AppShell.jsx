@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
+import { motion } from 'motion/react'
 import { Archive, LayoutGrid, PencilLine, Settings } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import { Mark } from './Mark'
@@ -11,10 +12,11 @@ const NAV = [
 ]
 
 export function AppShell() {
+  const { pathname } = useLocation()
   return (
     <div className="min-h-dvh pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="sticky top-0 z-30 border-b border-rule bg-paper/90 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 md:px-6">
+        <div className="mx-auto flex h-14 max-w-[84rem] items-center gap-6 px-4 md:px-6">
           <NavLink to="/" className="flex items-center gap-2.5" aria-label="Mandalart, beranda">
             <Mark size={24} />
             <span className="font-display text-lg">Mandalart</span>
@@ -40,7 +42,9 @@ export function AppShell() {
         </div>
       </header>
 
-      <Outlet />
+      <motion.div key={pathname.split('/')[1] || 'home'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}>
+        <Outlet />
+      </motion.div>
 
       <nav
         className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-surface/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] md:hidden"
@@ -53,12 +57,19 @@ export function AppShell() {
                 to={to}
                 end={end}
                 className={({ isActive }) => cn(
-                  'pressable flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[0.6875rem] font-medium transition-[color,background-color,transform] duration-150',
-                  primary ? 'bg-kon text-on-kon px-4' : isActive ? 'text-kon' : 'text-muted',
+                  'pressable relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[0.6875rem] font-medium transition-[color,transform] duration-150',
+                  primary ? 'bg-kon px-4 text-on-kon shadow-[var(--shadow-float)]' : isActive ? 'text-ink' : 'text-muted',
                 )}
               >
-                <Icon className="size-5" strokeWidth={1.75} aria-hidden />
-                {label}
+                {({ isActive }) => (
+                  <>
+                    {isActive && !primary && (
+                      <motion.span layoutId="tab-pill" className="absolute inset-0 -z-10 rounded-xl bg-sunk" transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }} />
+                    )}
+                    <Icon className="size-5" strokeWidth={isActive ? 2.1 : 1.75} aria-hidden />
+                    {label}
+                  </>
+                )}
               </NavLink>
             </li>
           ))}

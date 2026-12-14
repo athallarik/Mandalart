@@ -8,6 +8,7 @@ import { Page } from '@/components/Page'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { useActiveMandalart, useLogs, useSuggestions, useSuggestionSync, useToday, useUpsertLog } from '@/data/hooks'
 import { LogRow } from './LogRow'
+import { Hanko } from '@/features/grid/Hanko'
 import { LogDatePicker } from './LogDatePicker'
 import { dailyTally, editableDates, isEditable, rowsForDate } from './logModel'
 
@@ -53,13 +54,14 @@ export default function DailyLogPage() {
             const done = g.actions.filter((a) => isAchieved(a, logs.byAction.get(a.id)?.get(date), date)).length
             return (
               <section key={g.id} aria-labelledby={`g-${g.id}`}>
-                <h2 id={`g-${g.id}`} className="mb-3 flex items-baseline justify-between text-[1.125rem] font-bold">
-                  {g.title}
+                <h2 id={`g-${g.id}`} data-hue={g.slot} className="mb-2.5 flex items-center gap-2.5 text-[1.0625rem] font-bold">
+                  <span className="dye-solid grid size-7 place-items-center rounded-[8px] text-xs tabular" aria-hidden>{g.slot + 1}</span>
+                  <span className="min-w-0 flex-1 truncate">{g.title}</span>
                   <span className="tabular text-sm font-normal text-muted">{done}/{g.actions.length}</span>
                 </h2>
                 <ul className="flex flex-col gap-2">
                   {g.actions.map((a) => (
-                    <LogRow key={a.id} action={a} log={logs.byAction.get(a.id)?.get(date)} date={date} today={today} onLog={save} readOnly={readOnly} />
+                    <LogRow key={a.id} hue={g.slot} action={a} log={logs.byAction.get(a.id)?.get(date)} date={date} today={today} onLog={save} readOnly={readOnly} />
                   ))}
                 </ul>
               </section>
@@ -74,13 +76,15 @@ export default function DailyLogPage() {
 
 function TallyBar({ tally }) {
   const pct = tally.total ? tally.achieved / tally.total : 0
+  const all = tally.total > 0 && tally.achieved === tally.total
   return (
     <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 md:bottom-4">
       <div className="mx-auto max-w-2xl px-4">
         <div className="flex items-center gap-3 rounded-[var(--radius-panel)] border border-rule bg-surface/95 px-4 py-3 shadow-[var(--shadow-float)] backdrop-blur-sm" role="status" aria-live="polite">
-          <span className="tabular text-[0.9375rem]"><span className="font-bold">{tally.achieved}</span> dari {tally.total} aksi tercapai</span>
+          {all && <Hanko size={24} />}
+          <span className="tabular text-[0.9375rem]">{all ? <span className="font-bold">Semua tercapai hari ini</span> : <><span className="font-bold">{tally.achieved}</span> dari {tally.total} aksi tercapai</>}</span>
           <span className="ml-auto h-1.5 w-28 overflow-hidden rounded-full bg-sunk" aria-hidden>
-            <span className="block h-full origin-left rounded-full bg-kon transition-transform duration-300 ease-[var(--ease-out)]" style={{ transform: `scaleX(${pct})` }} />
+            <span className={`block h-full origin-left rounded-full transition-transform duration-300 ease-[var(--ease-out)] ${all ? 'bg-shu' : 'bg-kon'}`} style={{ transform: `scaleX(${pct})` }} />
           </span>
         </div>
       </div>

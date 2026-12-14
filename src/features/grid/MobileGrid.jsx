@@ -22,13 +22,13 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
     return (
       <motion.div key="core" className="grid grid-cols-3 gap-2" role="group" aria-label="Tujuan dan aspek"
         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2 }}>
-        {RING.map((slot) => {
-          if (slot === -1) return <GoalCell key="g" title={model.goal.title} level={model.goal.level} />
+        {RING.map((slot, k) => {
+          if (slot === -1) return <GoalCell key="g" title={model.goal.title} compact i={k} />
           const a = model.aspects[slot]
-          if (!a.title) return readOnly ? <div key={slot} /> : <EmptyAspectCell key={slot} onClick={() => onAddAspect(slot)} />
+          if (!a.title) return readOnly ? <div key={slot} /> : <EmptyAspectCell key={slot} i={k} onClick={() => onAddAspect(slot)} />
           return (
             <motion.div key={slot} layoutId={reduce ? undefined : `aspect-${slot}`} transition={spring}>
-              <AspectCell title={a.title} pct={a.pct} level={a.level} size="lg" onClick={() => setZoomed(slot)} />
+              <AspectCell title={a.title} pct={a.pct} hue={slot} count={a.actions.filter((c) => c.action).length} size="lg" i={k} onClick={() => setZoomed(slot)} />
             </motion.div>
           )
         })}
@@ -40,9 +40,12 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
   return (
     <div>
       <div className="mb-3 flex items-center gap-2">
-        <button type="button" onClick={() => setZoomed(null)} className="pressable inline-flex h-10 items-center gap-1 rounded-[var(--radius-control)] pr-3 text-[0.9375rem] font-medium text-kon">
+        <button type="button" onClick={() => setZoomed(null)} className="pressable inline-flex h-10 items-center gap-1 rounded-[var(--radius-control)] pr-3 text-[0.9375rem] font-medium">
           <ChevronLeft className="size-5" aria-hidden />Semua aspek
         </button>
+        <span data-hue={zoomed} className="ml-1 flex min-w-0 items-center gap-2 truncate text-sm text-muted" aria-hidden>
+          <span className="dye-dot size-2.5 shrink-0 rounded-full" />{idx + 1}/{filled.length}
+        </span>
         {filled.length > 1 && (
           <div className="ml-auto flex">
             <button type="button" onClick={() => go(-1)} aria-label="Aspek sebelumnya" className="pressable grid size-10 place-items-center rounded-full text-muted hover:bg-sunk"><ChevronLeft className="size-5" aria-hidden /></button>
@@ -67,21 +70,21 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
         >
-          {RING.map((s) => {
+          {RING.map((s, k) => {
             if (s === -1) {
               return (
                 <motion.div key="c" layoutId={reduce ? undefined : `aspect-${zoomed}`} transition={spring}>
-                  <AspectCell title={aspect.title} pct={aspect.pct} level={aspect.level} size="lg" selected />
+                  <AspectCell title={aspect.title} pct={aspect.pct} hue={zoomed} size="lg" selected />
                 </motion.div>
               )
             }
             const cell = aspect.actions[s]
-            if (!cell.action) return readOnly ? <div key={s} className="aspect-square rounded-[var(--radius-cell)] bg-[var(--level-0)]" /> : <EmptyActionCell key={s} onClick={() => onAddAction(aspect, s)} />
-            return <ActionCell key={s} cell={cell} size="lg" onClick={() => onAction(cell)} />
+            if (!cell.action) return readOnly ? <div key={s} className="aspect-square rounded-[var(--radius-cell)] bg-[var(--cell-empty)]" /> : <EmptyActionCell key={s} hue={zoomed} i={k} onClick={() => onAddAction(aspect, s)} />
+            return <ActionCell key={s} cell={cell} hue={zoomed} size="lg" i={k} onClick={() => onAction(cell)} />
           })}
         </motion.div>
       </AnimatePresence>
-      <p className="mt-3 text-center text-sm text-muted">Geser ke samping untuk pindah aspek</p>
+      {filled.length > 1 && <p className="mt-3 text-center text-sm text-muted">Geser ke samping untuk pindah aspek</p>}
     </div>
   )
 }
