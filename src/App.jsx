@@ -10,6 +10,7 @@ import { Toaster } from '@/components/ui/Toaster'
 import LoginPage from '@/features/auth/LoginPage'
 
 const SettingsPage = lazy(() => import('@/features/settings/SettingsPage'))
+const CreateMandalartWizard = lazy(() => import('@/features/wizard/CreateMandalartWizard'))
 const Placeholder = ({ name }) => <main className="p-6 text-muted">{name}</main>
 
 export default function App() {
@@ -30,7 +31,7 @@ export default function App() {
                     <Route path="/arsip/:id" element={<Placeholder name="Arsip" />} />
                     <Route path="/pengaturan" element={<SettingsPage />} />
                   </Route>
-                  <Route path="/buat" element={<Placeholder name="Buat" />} />
+                  <Route path="/buat" element={<CreateMandalartWizard />} />
                 </Route>
               </Routes>
             </Suspense>
