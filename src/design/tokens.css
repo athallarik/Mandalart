@@ -1,0 +1,60 @@
+/* Primitive → semantic tokens. Components use semantic names only. */
+:root {
+  --paper: #f6f2ea;
+  --surface: #fffdf8;
+  --surface-sunk: #efe9de;
+  --rule: #e3dccd;
+  --rule-strong: #cbbfa9;
+  --ink: #1f1c18;
+  --ink-muted: #5c564c;
+  --kon: #23407d;
+  --kon-hover: #1b3266;
+  --on-kon: #fffdf8;
+  --kon-tint: #e4eaf4;
+  --shu: #c4412a;
+  --shu-tint: #f8e4de;
+  --danger: #a3261b;
+  --level-0: #eee8dc;
+  --level-1: #dde4ef;
+  --level-2: #afbfda;
+  --level-3: #526ea4;
+  --level-4: #23407d;
+  --on-level: #1f1c18;
+  --on-level-strong: #fffdf8;
+  --on-level-3: #fffdf8;
+  --shadow-float: 0 1px 2px rgb(31 28 24 / 0.08), 0 12px 28px -14px rgb(31 28 24 / 0.28);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #14161b;
+    --surface: #1b1e25;
+    --surface-sunk: #171a20;
+    --rule: #2c3039;
+    --rule-strong: #3d4350;
+    --ink: #ece6da;
+    --ink-muted: #a9a396;
+    --kon: #8ea8e6;
+    --kon-hover: #a8bdf0;
+    --on-kon: #10131a;
+    --kon-tint: #1f2a40;
+    --shu: #ec6c52;
+    --shu-tint: #3a211c;
+    --danger: #f08a7e;
+    --level-0: #1f232b;
+    --level-1: #233150;
+    --level-2: #2e4778;
+    --level-3: #3f5c9a;
+    --level-4: #8ea8e6;
+    --on-level: #ece6da;
+    --on-level-strong: #10131a;
+    --on-level-3: #ece6da;
+    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px -14px rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+  }
+}
