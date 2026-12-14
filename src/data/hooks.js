@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSession } from '@/lib/session'
@@ -10,6 +10,9 @@ import {
   fetchMandalart, removeAction, saveAspect, setTarget, updateAction,
 } from './mandalart'
 import { fetchLogs, indexLogs, upsertLog } from './logs'
+import { createLogSaver } from './logSaver'
+import { dependentLoading } from './queryState'
+import { isPeriodOver } from '@/domain/summary'
 import { dismissSuggestion, ensureSuggestions, fetchSuggestions } from './suggestions'
 
 export function useProfile() {
@@ -33,16 +36,19 @@ export function useToday() {
 export function useActiveMandalart() {
   const profile = useProfile()
   const tz = profile.data?.timezone
-  return useQuery({
+  const q = useQuery({
     queryKey: ['mandalart', 'active', tz],
     queryFn: () => fetchActiveMandalart(tz),
     enabled: Boolean(tz),
   })
+  return { ...q, isLoading: dependentLoading(profile, q) }
 }
 
 export function useMandalart(id) {
-  const tz = useProfile().data?.timezone
-  return useQuery({ queryKey: ['mandalart', id, tz], queryFn: () => fetchMandalart(id, tz), enabled: Boolean(tz && id) })
+  const profile = useProfile()
+  const tz = profile.data?.timezone
+  const q = useQuery({ queryKey: ['mandalart', id, tz], queryFn: () => fetchMandalart(id, tz), enabled: Boolean(tz && id) })
+  return { ...q, isLoading: Boolean(id) && dependentLoading(profile, q) }
 }
 
 export function useArchivedMandalarts() {
@@ -64,34 +70,47 @@ export function useLogs(tree, from, to) {
   return { ...q, byAction }
 }
 
+const savers = new WeakMap()
+
+/** One saver per QueryClient so pending writes outlive the page that scheduled them. */
+function saverFor(qc) {
+  if (!savers.has(qc)) {
+    const saver = createLogSaver({
+      upsert: upsertLog,
+      onSaved: () => qc.invalidateQueries({ queryKey: ['logs'] }),
+      onError: (e) => {
+        console.error(e)
+        toast.error('Catatan gagal disimpan. Cek koneksi lalu coba lagi.')
+        qc.invalidateQueries({ queryKey: ['logs'] })
+      },
+    })
+    const flush = () => saver.hasPending() && saver.flush()
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush())
+    savers.set(qc, saver)
+  }
+  return savers.get(qc)
+}
+
 /**
- * Optimistic, debounced (400 ms per action+day) log saving. Last write wins.
+ * Optimistic, debounced (400 ms per action+day) log saving. Last write wins;
+ * pending writes are flushed when the page unmounts or the app is hidden.
  * @returns {(actionId: string, date: string, patch: {value?: number|null, done?: boolean|null}) => void}
  */
 export function useUpsertLog(mandalartId) {
   const qc = useQueryClient()
-  const timers = useRef(new Map())
-  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), [])
+  const saver = saverFor(qc)
+  useEffect(() => () => { saver.flush() }, [saver])
 
   return (actionId, date, patch) => {
+    qc.cancelQueries({ queryKey: ['logs', mandalartId] })
     qc.setQueriesData({ queryKey: ['logs', mandalartId] }, (old) => {
       if (!old) return old
       const rest = old.filter((l) => !(l.actionId === actionId && l.date === date))
       const prev = old.find((l) => l.actionId === actionId && l.date === date)
       return [...rest, { actionId, date, value: null, done: null, ...prev, ...patch }]
     })
-    const key = `${actionId}|${date}`
-    clearTimeout(timers.current.get(key))
-    timers.current.set(key, setTimeout(async () => {
-      timers.current.delete(key)
-      try {
-        await upsertLog(actionId, date, patch)
-      } catch (e) {
-        console.error(e)
-        toast.error('Catatan gagal disimpan. Cek koneksi lalu coba lagi.')
-        qc.invalidateQueries({ queryKey: ['logs', mandalartId] })
-      }
-    }, 400))
+    saver.schedule(actionId, date, patch)
   }
 }
 
@@ -105,7 +124,7 @@ export function useSuggestionSync(tree, logsByAction, suggestionRows, today) {
   const qc = useQueryClient()
   const tz = useTimezone()
   useEffect(() => {
-    if (!tree || tree.status !== 'active' || !suggestionRows) return
+    if (!tree || tree.status !== 'active' || !suggestionRows || isPeriodOver(tree, today)) return
     const t = setTimeout(async () => {
       try {
         if (await ensureSuggestions(tree, logsByAction, suggestionRows, { today, tz })) {

@@ -73,3 +73,10 @@ test('draftToPayload drops untitled aspects/actions and keeps slot positions', a
     aspects: [{ position: 3, title: 'Skill', actions: [{ position: 5, title: 'Baca paper', type: 'boolean' }] }],
   })
 })
+
+test('periodEnd returns empty for a cleared start date instead of throwing', () => {
+  expect(periodEnd('', '1y')).toBe('')
+})
+test('validateDraft requires a start date', () => {
+  expect(validateDraft({ ...emptyDraft('2026-12-14'), goal: 'x', startDate: '' }).period).toBe('Pilih tanggal mulai')
+})

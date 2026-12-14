@@ -29,19 +29,27 @@ export async function fetchArchivedMandalarts() {
  * @param {string} today effective date for initial targets
  */
 export async function createMandalart(draft, today) {
-  const { data: m, error } = await supabase.from('mandalarts')
-    .insert({ goal: draft.goal.trim(), period_start: draft.periodStart, period_end: draft.periodEnd })
-    .select('id').single()
+  const { data, error } = await supabase.rpc('create_mandalart', {
+    p: {
+      goal: draft.goal.trim(),
+      period_start: draft.periodStart,
+      period_end: draft.periodEnd,
+      today,
+      aspects: draft.aspects
+        .filter((a) => a.title?.trim())
+        .map((a) => ({
+          position: a.position,
+          title: a.title.trim(),
+          actions: (a.actions ?? []).filter((x) => x.title?.trim()).map((x) => ({
+            position: x.position, title: x.title.trim(), type: x.type,
+            unit: x.type === 'numeric' ? x.unit?.trim() || null : null,
+            target: x.type === 'numeric' ? Number(x.target) : null,
+          })),
+        })),
+    },
+  })
   if (error) throw error
-  for (const a of draft.aspects) {
-    if (!a.title?.trim()) continue
-    const aspectId = await saveAspect(m.id, a.position, a.title)
-    for (const act of a.actions ?? []) {
-      if (!act.title?.trim()) continue
-      await createAction(aspectId, act, today)
-    }
-  }
-  return m.id
+  return data
 }
 
 /** Insert or rename the aspect in a slot; returns its id. */

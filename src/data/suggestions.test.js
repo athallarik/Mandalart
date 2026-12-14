@@ -38,3 +38,8 @@ test('a recent target change blocks', () => {
   const a = action('a', { targetHistory: [{ target: 10, effectiveFrom: '2026-12-10' }] })
   expect(planSuggestions(tree([a]), new Map([['a', fullWeek('a')]]), [], { today, tz: 'Asia/Jakarta' })).toEqual([])
 })
+
+test('no suggestions once the period is over', () => {
+  const t = { ...tree([action('a')]), periodEnd: '2026-12-13' }
+  expect(planSuggestions(t, new Map([['a', fullWeek('a')]]), [], { today, tz: 'Asia/Jakarta' })).toEqual([])
+})

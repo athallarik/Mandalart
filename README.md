@@ -17,6 +17,7 @@ Stack: Vite + React 19, Supabase (Postgres + Auth + RLS), Tailwind CSS v4, TanSt
    1. `supabase/migrations/0001_schema.sql`
    2. `supabase/migrations/0002_rls.sql`
    3. `supabase/migrations/0003_functions.sql`
+   4. `supabase/migrations/0004_create_mandalart.sql`
 3. **Authentication → Sign In / Providers**:
    - Matikan **Allow new users to sign up** (v1 tertutup, hanya untuk yang diundang).
    - Aktifkan **Email**.

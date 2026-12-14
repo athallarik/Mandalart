@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Pencil } from 'lucide-react'
 import { addDays, daysInRange, maxDate, minDate } from '@/domain/dates'
 import { consistency } from '@/domain/achievement'
+import { isPeriodOver } from '@/domain/summary'
 import { allActions } from '@/data/mappers'
 import { useActiveMandalart, useLogs, useMandalart, useSuggestions, useToday } from '@/data/hooks'
 import { formatDate, formatNumber } from '@/lib/format'
@@ -49,7 +50,7 @@ export default function ActionDetailPage() {
   }
 
   const { action, aspect } = found
-  const readOnly = Boolean(archivedId) || Boolean(action.removedOn) || tree.status !== 'active'
+  const readOnly = Boolean(archivedId) || Boolean(action.removedOn) || tree.status !== 'active' || isPeriodOver(tree, today)
   const byDate = logs.byAction.get(action.id) ?? new Map()
   const pending = !readOnly && (suggestions.data ?? []).find((s) => s.action_id === action.id && s.resolved == null)
   const growth = targetGrowth(action)

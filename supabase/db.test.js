@@ -94,6 +94,38 @@ describe('schema & rpc', () => {
   })
 })
 
+describe('create_mandalart', () => {
+  const payload = (actions) => JSON.stringify({
+    goal: 'Baru', period_start: '2027-01-01', period_end: '2027-12-31', today: '2027-01-01',
+    aspects: [{ position: 2, title: 'Skill', actions }],
+  })
+
+  test('a failing action rolls back the whole mandalart', async () => {
+    await as(B, async () => {
+      await expect(q(`select create_mandalart($1::jsonb)`, [payload([
+        { position: 0, title: 'Ok', type: 'boolean' },
+        { position: 1, title: 'Tanpa target', type: 'numeric', unit: 'menit', target: null },
+      ])])).rejects.toThrow()
+      expect((await q(`select count(*)::int as n from mandalarts`)).rows[0].n).toBe(0)
+    })
+  })
+
+  test('creates mandalart, aspects, actions and initial targets in one go', async () => {
+    const id = await as(B, async () => (await q(`select create_mandalart($1::jsonb) as id`, [payload([
+      { position: 0, title: 'Belajar', type: 'numeric', unit: 'menit', target: 15 },
+      { position: 4, title: 'Baca', type: 'boolean' },
+    ])])).rows[0].id)
+    const r = await q(`select a.position, a.title, ac.position as ap, ac.current_target::text as t,
+                         (select count(*)::int from target_history h where h.action_id = ac.id) as h
+                       from aspects a join actions ac on ac.aspect_id = a.id where a.mandalart_id = $1 order by ac.position`, [id])
+    expect(r.rows).toEqual([
+      { position: 2, title: 'Skill', ap: 0, t: '15', h: 1 },
+      { position: 2, title: 'Skill', ap: 4, t: null, h: 0 },
+    ])
+    expect((await q(`select user_id from mandalarts where id = $1`, [id])).rows[0].user_id).toBe(B)
+  })
+})
+
 describe('row level security', () => {
   test("user B cannot read, change or attach to user A's data", async () => {
     const a = await makeTree(A)

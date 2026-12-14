@@ -1,5 +1,6 @@
 import { todayInTz } from '@/domain/dates'
 import { evaluateSuggestion } from '@/domain/overload'
+import { isPeriodOver } from '@/domain/summary'
 
 /**
  * Which suggestion rows to insert now.
@@ -10,6 +11,7 @@ import { evaluateSuggestion } from '@/domain/overload'
  */
 export function planSuggestions(tree, logsByAction, suggestionRows, { today, tz }) {
   const out = []
+  if (tree.periodEnd && isPeriodOver(tree, today)) return out
   for (const aspect of tree.aspects) {
     for (const action of aspect.actions) {
       if (!action || action.type !== 'numeric') continue

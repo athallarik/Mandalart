@@ -33,6 +33,7 @@ export function emptyDraft(today) {
 /** Last day of a period that starts on `start`. */
 export function periodEnd(start, period, custom) {
   if (period === 'custom') return custom
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start ?? '')) return ''
   const months = { '3m': 3, '6m': 6, '1y': 12 }[period]
   const [y, m, d] = start.split('-').map(Number)
   const target = new Date(Date.UTC(y, m - 1 + months, 1))
@@ -52,7 +53,8 @@ export function validateActionDraft(a) {
 export function validateDraft(d) {
   const errors = {}
   if (!d.goal.trim()) errors.goal = 'Tulis tujuan utamamu dulu'
-  if (d.period === 'custom' && (!d.customEnd || d.customEnd <= d.startDate)) {
+  if (!d.startDate) errors.period = 'Pilih tanggal mulai'
+  else if (d.period === 'custom' && (!d.customEnd || d.customEnd <= d.startDate)) {
     errors.period = 'Tanggal selesai harus setelah tanggal mulai'
   }
   const actions = {}
