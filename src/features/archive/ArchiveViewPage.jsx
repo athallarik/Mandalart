@@ -32,12 +32,12 @@ export default function ArchiveViewPage() {
 
   return (
     <Page>
-      <Link to="/arsip" className="mb-4 inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-kon"><ArrowLeft className="size-4" aria-hidden />Arsip</Link>
-      <h1 className="mb-6 display text-[1.75rem] leading-tight text-balance md:text-[2.25rem]">{tree.goal}</h1>
+      <Link to="/arsip" className="label mb-5 inline-flex h-11 items-center gap-2 text-muted transition-[color] duration-150 hover:text-ink"><ArrowLeft className="size-4" aria-hidden />Arsip</Link>
+      <h1 className="display mb-8 text-[2.25rem] text-balance md:text-[3.25rem]">{tree.goal}</h1>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div>
           {desktop ? <MandalartGrid model={model} readOnly {...handlers} /> : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} readOnly {...handlers} />}
-          <p className="mt-4 text-center text-xs text-muted">Warna menunjukkan konsistensi sepanjang periode.</p>
+          <p className="label mt-4 text-muted">Kepekatan = konsistensi sepanjang periode</p>
         </div>
         <PeriodSummary tree={tree} summary={summary} />
       </div>

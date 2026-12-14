@@ -23,9 +23,9 @@ export function SuggestionCard({ suggestion: s, action, today }) {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-[var(--radius-panel)] border border-kon/30 bg-kon-tint p-4 sm:flex-row sm:items-center" aria-label="Saran target">
+    <section className="flex flex-col gap-4 border-2 border-ink p-4 sm:flex-row sm:items-center" aria-label="Saran target">
       <div className="flex flex-1 gap-3">
-        {up ? <TrendingUp className="mt-0.5 size-5 shrink-0 text-kon" strokeWidth={1.75} aria-hidden /> : <TrendingDown className="mt-0.5 size-5 shrink-0 text-kon" strokeWidth={1.75} aria-hidden />}
+        {up ? <TrendingUp className="mt-0.5 size-5 shrink-0" strokeWidth={2} aria-hidden /> : <TrendingDown className="mt-0.5 size-5 shrink-0" strokeWidth={2} aria-hidden />}
         <p className="text-[0.9375rem]">
           {up ? 'Udah konsisten nih. Naikin target ke ' : 'Biar kebiasaannya nggak putus, turunin dikit ke '}
           <span className="tabular font-bold">{formatNumber(to)} {unit}</span>?

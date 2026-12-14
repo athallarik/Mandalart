@@ -3,6 +3,7 @@ import { LogOut, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import supabase from '@/lib/supabase'
 import { Page } from '@/components/Page'
+import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Field, TextInput, inputClass } from '@/components/ui/Field'
@@ -35,8 +36,9 @@ function ProfileForm({ profile }) {
   }
 
   return (
-    <form onSubmit={save} className="flex flex-col gap-5 rounded-[var(--radius-panel)] border border-rule bg-surface p-5">
-      <p className="text-sm text-muted">Masuk sebagai <span className="text-ink">{profile.email}</span></p>
+    <Section title="Profil" as="div">
+    <form onSubmit={save} className="flex flex-col gap-5">
+      <p className="text-sm text-muted">Masuk sebagai <span className="font-semibold text-ink">{profile.email}</span></p>
       <Field label="Nama">
         {({ id }) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />}
       </Field>
@@ -51,6 +53,7 @@ function ProfileForm({ profile }) {
         <Button type="submit" disabled={!dirty} loading={update.isPending}>Simpan</Button>
       </div>
     </form>
+    </Section>
   )
 }
 
@@ -64,7 +67,7 @@ function DangerZone() {
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-[var(--radius-panel)] border border-rule bg-surface p-5">
+    <Section title="Sesi & data">
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => supabase.auth.signOut()}><LogOut className="size-4" strokeWidth={1.75} aria-hidden />Keluar</Button>
         <Button variant="danger" onClick={() => setOpen(true)}><Trash2 className="size-4" strokeWidth={1.75} aria-hidden />Hapus akun</Button>
@@ -83,15 +86,15 @@ function DangerZone() {
           {({ id }) => <TextInput id={id} value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" autoCapitalize="characters" />}
         </Field>
       </Dialog>
-    </section>
+    </Section>
   )
 }
 
 export default function SettingsPage() {
   const { data: profile, isLoading } = useProfile()
   return (
-    <Page title="Akun" width="max-w-xl">
-      <div className="flex flex-col gap-4">
+    <Page title="Akun" subtitle="Pengaturan" width="max-w-xl">
+      <div className="flex flex-col gap-10">
         {isLoading || !profile ? <Skeleton className="h-72" /> : <ProfileForm key={profile.id + profile.timezone} profile={profile} />}
         <DangerZone />
       </div>

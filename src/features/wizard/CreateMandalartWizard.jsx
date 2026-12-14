@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { ArrowLeft, X } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/Button'
 import { Mark } from '@/components/Mark'
@@ -54,24 +55,30 @@ export default function CreateMandalartWizard() {
       <header className="border-b border-rule pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
           <Mark size={22} />
-          <span className="display">Mandalart baru</span>
-          <span className="ml-auto text-sm text-muted tabular" aria-live="polite">Langkah {step + 1} dari {STEPS.length}</span>
+          <span className="display text-[1.0625rem]">Mandalart baru</span>
+          <span className="label ml-auto text-muted" aria-live="polite">Langkah {step + 1} dari {STEPS.length}</span>
           {state?.copyFrom && (
             <button onClick={() => navigate(-1)} aria-label="Batal" className="pressable grid size-10 place-items-center rounded-none text-muted hover:bg-sunk"><X className="size-5" aria-hidden /></button>
           )}
         </div>
         <div className="mx-auto flex max-w-2xl gap-1 px-4 pb-3" aria-hidden>
           {STEPS.map((s, i) => (
-            <span key={s.title} className={`h-1 flex-1 rounded-none transition-[background-color] duration-200 ${i <= step ? 'bg-kon' : 'bg-rule'}`} />
+            <span key={s.title} className={`h-[3px] flex-1 transition-[background-color] duration-300 ${i < step ? 'bg-ink' : i === step ? 'bg-shu' : 'bg-rule'}`} />
           ))}
         </div>
       </header>
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-32 pt-8">
-        <h1 className="display mb-8 text-[2.25rem] text-balance md:text-[3rem]">{title}</h1>
-        <Comp draft={draft} setDraft={setDraft}
-          error={showErrors ? (step === 0 ? errors.goal : errors.period) : undefined}
-          errors={showErrors ? errors.actions : undefined} />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
+            <p className="numeral mb-3 text-[1rem] text-shu">{String(step + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}</p>
+            <h1 className="display mb-8 text-[2.25rem] text-balance md:text-[3rem]">{title}</h1>
+            <Comp draft={draft} setDraft={setDraft}
+              error={showErrors ? (step === 0 ? errors.goal : errors.period) : undefined}
+              errors={showErrors ? errors.actions : undefined} />
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">

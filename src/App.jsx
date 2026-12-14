@@ -17,28 +17,35 @@ const ArchiveListPage = lazy(() => import('@/features/archive/ArchiveListPage'))
 const ArchiveViewPage = lazy(() => import('@/features/archive/ArchiveViewPage'))
 const CreateMandalartWizard = lazy(() => import('@/features/wizard/CreateMandalartWizard'))
 
+/** All routes, shared by the app and the dev harness. */
+export function AppRoutes() {
+  return (
+    <Suspense fallback={null}>
+      <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppShell />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/catat" element={<DailyLogPage />} />
+          <Route path="/aksi/:id" element={<ActionDetailPage />} />
+          <Route path="/arsip" element={<ArchiveListPage />} />
+          <Route path="/arsip/:id" element={<ArchiveViewPage />} />
+          <Route path="/pengaturan" element={<SettingsPage />} />
+        </Route>
+        <Route path="/buat" element={<CreateMandalartWizard />} />
+      </Route>
+      </Routes>
+    </Suspense>
+  )
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
-            <Suspense fallback={null}>
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route element={<RequireAuth />}>
-                  <Route element={<AppShell />}>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/catat" element={<DailyLogPage />} />
-                    <Route path="/aksi/:id" element={<ActionDetailPage />} />
-                    <Route path="/arsip" element={<ArchiveListPage />} />
-                    <Route path="/arsip/:id" element={<ArchiveViewPage />} />
-                    <Route path="/pengaturan" element={<SettingsPage />} />
-                  </Route>
-                  <Route path="/buat" element={<CreateMandalartWizard />} />
-                </Route>
-              </Routes>
-            </Suspense>
+            <AppRoutes />
           </BrowserRouter>
           <Toaster />
         </MotionConfig>

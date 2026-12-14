@@ -25,7 +25,7 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
         {RING.map((slot, k) => {
           if (slot === -1) return <GoalCell key="g" title={model.goal.title} compact i={k} />
           const a = model.aspects[slot]
-          if (!a.title) return readOnly ? <div key={slot} /> : <EmptyAspectCell key={slot} i={k} onClick={() => onAddAspect(slot)} />
+          if (!a.title) return readOnly ? <div key={slot} className="aspect-square bg-[var(--cell-empty)]" /> : <EmptyAspectCell key={slot} i={k} onClick={() => onAddAspect(slot)} />
           return (
             <motion.div key={slot} layoutId={reduce ? undefined : `aspect-${slot}`} transition={spring}>
               <AspectCell title={a.title} pct={a.pct} hue={slot} count={a.actions.filter((c) => c.action).length} size="lg" i={k} onClick={() => setZoomed(slot)} />

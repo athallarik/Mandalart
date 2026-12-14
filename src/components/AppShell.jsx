@@ -17,7 +17,7 @@ export function AppShell() {
     <div className="min-h-dvh pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="sticky top-0 z-30 border-b border-ink bg-paper pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-[84rem] items-center gap-6 px-4 md:px-6">
-          <NavLink to="/" className="flex items-center gap-2.5" aria-label="Mandalart, beranda">
+          <NavLink to="/" className="flex h-11 items-center gap-2.5" aria-label="Mandalart, beranda">
             <Mark size={22} />
             <span className="display text-[1.125rem] tracking-[-0.02em]">Mandalart</span>
           </NavLink>

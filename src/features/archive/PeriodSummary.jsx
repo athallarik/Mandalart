@@ -1,44 +1,48 @@
 import { formatDate, formatNumber } from '@/lib/format'
+import { Section } from '@/components/Section'
+
+const pct = (v) => `${Math.round(v * 100)}%`
 
 /** Whole-period recap. `summary` comes from periodSummary(). */
 export function PeriodSummary({ tree, summary, heading = 'Ringkasan periode' }) {
   const { bestAspect, worstAspect, topGrowth, daysLogged, longestStreak } = summary
+  const end = tree.archivedOn && tree.archivedOn < tree.periodEnd ? tree.archivedOn : tree.periodEnd
   return (
-    <section className="rounded-[var(--radius-panel)] border border-rule bg-surface p-5 md:p-6" aria-labelledby="summary-h">
-      <h2 id="summary-h" className="display text-[1.375rem] leading-tight md:text-[1.75rem]">{heading}</h2>
-      <p className="mt-1 text-muted">{formatDate(tree.periodStart)} – {formatDate(tree.archivedOn && tree.archivedOn < tree.periodEnd ? tree.archivedOn : tree.periodEnd)}</p>
-      <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        <Item label="Hari mencatat" value={<><span className="tabular">{daysLogged}</span> hari</>} />
-        <Item label="Beruntun terpanjang" value={<><span className="tabular">{longestStreak}</span> hari</>} />
-        {bestAspect && <Item label="Aspek paling konsisten" value={bestAspect.title} note={`${Math.round(bestAspect.pct * 100)}% hari tercapai`} />}
-        {worstAspect && <Item label="Aspek yang paling perlu perhatian" value={worstAspect.title} note={`${Math.round(worstAspect.pct * 100)}% hari tercapai`} />}
+    <Section title={heading} aside={<span className="label text-muted">{formatDate(tree.periodStart)} – {formatDate(end)}</span>}>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-6">
+        <Item label="Hari mencatat" value={daysLogged} unit="hari" />
+        <Item label="Beruntun terpanjang" value={longestStreak} unit="hari" />
+        {bestAspect && <Item label="Paling konsisten" text={bestAspect.title} note={pct(bestAspect.pct)} />}
+        {worstAspect && <Item label="Perlu perhatian" text={worstAspect.title} note={pct(worstAspect.pct)} />}
       </dl>
       {topGrowth.length > 0 && (
-        <div className="mt-6 border-t border-rule pt-5">
-          <h3 className="text-sm font-medium text-muted">Target yang paling naik</h3>
-          <ul className="mt-2 flex flex-col gap-2">
-            {topGrowth.map(({ action, pct }) => (
-              <li key={action.id} className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 truncate">{action.title}</span>
-                <span className="tabular shrink-0 text-muted">
-                  {formatNumber(action.targetHistory[0].target)} → <span className="font-bold text-ink">{formatNumber(action.currentTarget)}</span> {action.unit}
-                  <span className="ml-2 text-kon">+{Math.round(pct * 100)}%</span>
+        <div className="mt-8">
+          <h3 className="label text-muted">Target yang paling naik</h3>
+          <ul className="mt-2 divide-y divide-rule border-y border-rule">
+            {topGrowth.map(({ action, pct: p }) => (
+              <li key={action.id} className="flex items-baseline justify-between gap-3 py-3">
+                <span className="min-w-0 truncate font-semibold">{action.title}</span>
+                <span className="shrink-0 text-sm text-muted tabular">
+                  {formatNumber(action.targetHistory[0].target)} → <span className="text-ink">{formatNumber(action.currentTarget)}</span> {action.unit}
+                  <span className="numeral ml-2 text-[1rem] text-shu">+{Math.round(p * 100)}%</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
       )}
-    </section>
+    </Section>
   )
 }
 
-function Item({ label, value, note }) {
+function Item({ label, value, unit, text, note }) {
   return (
-    <div>
-      <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-0.5 text-lg font-bold">{value}</dd>
-      {note && <dd className="text-sm text-muted">{note}</dd>}
+    <div className="border-t border-rule pt-2">
+      <dt className="label text-muted">{label}</dt>
+      {text
+        ? <dd className="mt-2 text-lg font-bold leading-tight">{text}</dd>
+        : <dd className="mt-2 flex items-baseline gap-1"><span className="numeral text-[2.25rem]">{String(value).padStart(2, '0')}</span><span className="label text-muted">{unit}</span></dd>}
+      {note && <dd className="numeral mt-1 text-[1.125rem] text-muted">{note}</dd>}
     </div>
   )
 }

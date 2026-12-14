@@ -8,6 +8,7 @@ import { allActions } from '@/data/mappers'
 import { useActiveMandalart, useLogs, useMandalart, useSuggestions, useToday } from '@/data/hooks'
 import { formatDate, formatNumber } from '@/lib/format'
 import { Page } from '@/components/Page'
+import { Section } from '@/components/Section'
 import { Button } from '@/components/ui/Button'
 import { Segmented } from '@/components/ui/Segmented'
 import { Skeleton } from '@/components/ui/Skeleton'
@@ -59,15 +60,15 @@ export default function ActionDetailPage() {
 
   return (
     <Page width="max-w-3xl">
-      <Link to={archivedId ? `/arsip/${archivedId}` : '/'} className="mb-4 inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-kon">
+      <Link to={archivedId ? `/arsip/${archivedId}` : '/'} className="label mb-5 inline-flex h-11 items-center gap-2 text-muted transition-[color] duration-150 hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden />
-        {aspect && <span data-hue={aspect.position} className="dye-dot size-2.5 rounded-none" aria-hidden />}
+        {aspect && <span className="numeral text-[0.8125rem] text-ink" aria-hidden>{String(aspect.position + 1).padStart(2, '0')}</span>}
         {aspect?.title ?? 'Kembali'}
       </Link>
-      <div className="mb-6 flex items-start justify-between gap-4">
+      <div className="mb-8 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="display text-[2rem] text-balance md:text-[2.75rem]">{action.title}</h1>
-          <p className="mt-1 text-muted">
+          <p className="label mt-3 text-muted">
             {TYPE_LABEL[action.type]}
             {action.type === 'numeric' && <> · target sekarang <span className="tabular text-ink">{formatNumber(action.currentTarget)} {action.unit}</span></>}
             {action.removedOn && <> · dihapus {formatDate(action.removedOn)}</>}
@@ -76,16 +77,16 @@ export default function ActionDetailPage() {
         {!readOnly && <Button variant="secondary" size="sm" onClick={() => setEditing(true)}><Pencil className="size-4" strokeWidth={1.75} aria-hidden />Ubah</Button>}
       </div>
 
-      {pending && <div className="mb-6"><SuggestionCard suggestion={pending} action={action} today={today} /></div>}
+      {pending && <div className="mb-8"><SuggestionCard suggestion={pending} action={action} today={today} /></div>}
 
       {action.type === 'milestone' ? (
-        <section className="rounded-[var(--radius-panel)] border border-rule bg-surface p-5">
-          <p className="text-lg font-bold">{action.completedOn ? `Selesai ${formatDate(action.completedOn)}` : 'Belum selesai'}</p>
-          <p className="mt-1 text-muted">Tandai selesai dari halaman Catat saat sudah tercapai.</p>
-        </section>
+        <Section title="Status">
+          <p className="display text-[2rem]">{action.completedOn ? `Selesai ${formatDate(action.completedOn)}` : 'Belum selesai'}</p>
+          <p className="mt-2 text-muted">Tandai selesai dari halaman Catat saat sudah tercapai.</p>
+        </Section>
       ) : (
         <>
-          <dl className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <dl className="mb-10 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
             <Stat label="Konsistensi 7 hari" value={pct(c7)} />
             <Stat label="Konsistensi 30 hari" value={pct(c30)} />
             {growth && (
@@ -93,25 +94,22 @@ export default function ActionDetailPage() {
                 note={growth.pct ? `${growth.pct > 0 ? '+' : ''}${Math.round(growth.pct * 100)}% sejak awal` : 'belum berubah'} />
             )}
           </dl>
-          <section className="rounded-[var(--radius-panel)] border border-rule bg-surface p-4 md:p-5">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-bold">{action.type === 'numeric' ? 'Target vs catatan' : 'Riwayat'}</h2>
-              <Segmented label="Rentang" size="sm" value={range} onChange={setRange}
-                options={[{ value: '30', label: '30 hari' }, { value: 'all', label: 'Seluruh periode' }]} />
-            </div>
+          <Section title={action.type === 'numeric' ? 'Target vs catatan' : 'Riwayat'}
+            aside={<Segmented label="Rentang" size="sm" value={range} onChange={setRange}
+              options={[{ value: '30', label: '30 hari' }, { value: 'all', label: 'Periode' }]} />}>
             {action.type === 'numeric'
               ? (
                 <>
                   <StepChart series={buildChartSeries(action, byDate, from, end)} unit={action.unit} />
-                  <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                    <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-kon" aria-hidden />Target</span>
-                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-none bg-kon" aria-hidden />Tercapai</span>
-                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-none border-[1.75px] border-kon" aria-hidden />Di bawah target</span>
+                  <p className="label mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted">
+                    <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-ink" aria-hidden />Target</span>
+                    <span className="flex items-center gap-1.5"><span className="size-2.5 bg-shu" aria-hidden />Tercapai</span>
+                    <span className="flex items-center gap-1.5"><span className="size-2.5 border-[1.5px] border-ink" aria-hidden />Di bawah target</span>
                   </p>
                 </>
               )
               : <DayStrip action={action} logsByDate={byDate} today={today} dates={daysInRange(from, end)} />}
-          </section>
+          </Section>
         </>
       )}
 
@@ -123,9 +121,9 @@ export default function ActionDetailPage() {
 function Stat({ label, value, note }) {
   return (
     <div className="border-t-2 border-ink pt-2">
-      <dt className="text-xs text-muted">{label}</dt>
+      <dt className="label text-muted">{label}</dt>
       <dd className="numeral mt-2 text-[1.75rem]">{value}</dd>
-      {note && <dd className="text-xs text-muted">{note}</dd>}
+      {note && <dd className="mt-1 text-sm text-muted">{note}</dd>}
     </div>
   )
 }

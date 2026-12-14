@@ -38,7 +38,7 @@ function CoreBlock({ model, onAspect, onAddAspect, readOnly, block }) {
         const i = block * 9 + k
         if (slot === -1) return <GoalCell key="g" title={model.goal.title} i={i} />
         const a = model.aspects[slot]
-        if (!a.title) return readOnly ? <div key={slot} /> : <EmptyAspectCell key={slot} i={i} onClick={() => onAddAspect(slot)} />
+        if (!a.title) return readOnly ? <div key={slot} className="aspect-square bg-[var(--cell-empty)]" /> : <EmptyAspectCell key={slot} i={i} onClick={() => onAddAspect(slot)} />
         return <AspectCell key={slot} title={a.title} pct={a.pct} hue={slot} i={i} onClick={() => onAspect(a)} />
       })}
     </Block>

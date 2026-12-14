@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import supabase from './supabase'
 import { queryClient } from './queryClient'
 
-const SessionContext = createContext({ session: null, loading: true })
+// eslint-disable-next-line react-refresh/only-export-components
+export const SessionContext = createContext({ session: null, loading: true })
 
 export function SessionProvider({ children }) {
   const [state, setState] = useState({ session: null, loading: true })

@@ -58,3 +58,12 @@ Everything above about indigo/vermilion and Zen fonts is superseded.
 - **Shape:** square corners everywhere (2px on controls), no cards: sections are opened by a 2px ink rule and a label; lists are divided by hairlines.
 - **Signature move:** the Mandalart set like a Swiss poster grid — 1px rules between cells, a 2px ink frame around the core block, the goal as the one red block, big numerals in aspect cells, empty aspect blocks showing only their large outline number.
 - **Motion:** unchanged (grid entrance wave, today squares fill, tab indicator bar, red stamp + haptic).
+
+### v2.1 — whole-app consistency pass
+- `Section` component (2px ink rule + label) replaces every boxed card: detail stats/chart, period summary, settings, archive.
+- Segmented = ink-outlined, active filled ink; inputs 48px, ink border on focus; labels are `.label`.
+- Chart: ink stepped target line, red squares = reached, hollow ink squares = below target.
+- Archive list = numbered rows; empty states show a large outline numeral.
+- Wizard: red step numeral, ink/red progress hairlines, step content slides in (200ms).
+- Touch: every control ≥44px on phones (audited at 320px, no horizontal overflow); buttons step up 1px on hover, scale 0.97 on press.
+- Dev review harness: `app-harness.html` renders the real routes with seeded data (`npm run dev`, then `/app-harness.html?path=/catat`).
