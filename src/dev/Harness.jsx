@@ -59,6 +59,30 @@ function LogScreen() {
 }
 register('log', LogScreen)
 
+import { StepChart } from '@/features/action/StepChart'
+import { SuggestionCard } from '@/features/action/SuggestionCard'
+import { DayStrip } from '@/features/action/DayStrip'
+import { buildChartSeries } from '@/features/action/chartModel'
+
+function ActionScreen() {
+  const a = tree.aspects[0].actions[0]
+  const b = tree.aspects[1].actions[0]
+  const by = indexLogs(logs)
+  return (
+    <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
+      <h1 className="text-[1.75rem] font-bold">{a.title}</h1>
+      <SuggestionCard suggestion={suggestions[0]} action={a} today={today} />
+      <section className="rounded-[var(--radius-panel)] border border-rule bg-surface p-5">
+        <StepChart series={buildChartSeries(a, by.get('a1'), addDays(today, -24), today)} unit={a.unit} />
+      </section>
+      <section className="rounded-[var(--radius-panel)] border border-rule bg-surface p-5">
+        <DayStrip action={b} logsByDate={by.get('b1')} today={today} dates={Array.from({ length: 28 }, (_, i) => addDays(today, i - 27))} />
+      </section>
+    </main>
+  )
+}
+register('action', ActionScreen)
+
 const name = new URLSearchParams(location.search).get('s') ?? 'grid'
 const Screen = screens[name] ?? (() => <p>unknown screen</p>)
 createRoot(document.getElementById('root')).render(
