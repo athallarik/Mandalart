@@ -1,16 +1,88 @@
-# React + Vite
+# Mandalart
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Web untuk melacak perkembangan diri dengan metode **Mandalart**: 1 tujuan, 8 aspek, 64 aksi. Kamu mencatat progres harian, dan web menyarankan kapan target naik atau turun (*progressive overload*). Grid 9×9-nya diwarnai sesuai seberapa konsisten kamu.
 
-Currently, two official plugins are available:
+- Desain & keputusan: `docs/superpowers/specs/2026-12-14-mandalart-design.md`
+- Rencana pengerjaan: `docs/superpowers/plans/2026-12-14-mandalart.md`
+- Arah visual: `DESIGN.md` · konteks produk: `PRODUCT.md`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Stack: Vite + React 19, Supabase (Postgres + Auth + RLS), Tailwind CSS v4, TanStack Query, Motion, Recharts, PWA.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 1. Siapkan Supabase (sekali saja)
 
-## Expanding the ESLint configuration
+1. Buat project baru di [supabase.com](https://supabase.com) (free tier cukup).
+2. Buka **SQL Editor**, lalu jalankan isi file ini **berurutan**:
+   1. `supabase/migrations/0001_schema.sql`
+   2. `supabase/migrations/0002_rls.sql`
+   3. `supabase/migrations/0003_functions.sql`
+3. **Authentication → Sign In / Providers**:
+   - Matikan **Allow new users to sign up** (v1 tertutup, hanya untuk yang diundang).
+   - Aktifkan **Email**.
+   - Opsional: aktifkan **Google**. Isi Client ID dan Secret dari Google Cloud Console.
+4. **Authentication → URL Configuration**: isi **Site URL** dengan `http://localhost:5173` dulu. Nanti tambahkan domain Vercel.
+5. **Authentication → Users → Invite user**: undang email kamu sendiri (dan teman yang boleh pakai).
+6. **Project Settings → API**: salin **Project URL** dan **anon public key**.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 2. Jalankan di laptop
+
+```bash
+npm install
+cp .env.example .env.local      # di Windows: copy .env.example .env.local
+# isi VITE_SUPABASE_URL dan VITE_SUPABASE_ANON_KEY di .env.local
+npm run dev
+```
+
+Buka http://localhost:5173, masukkan email yang diundang, lalu klik tautan di email.
+
+Perintah lain:
+
+| Perintah | Fungsi |
+|---|---|
+| `npm test` | Semua test (logika domain, data, komponen, dan SQL di Postgres in-memory) |
+| `npm run lint` | ESLint |
+| `npm run build` | Build produksi ke `dist/` |
+
+### Cek keamanan data (RLS) di project asli
+
+Undang 2 user test dan beri mereka password di dashboard Supabase. Buat `.env.test.local` berisi `TEST_A_EMAIL`, `TEST_A_PASSWORD`, `TEST_B_EMAIL`, dan `TEST_B_PASSWORD`, lalu jalankan:
+
+```bash
+node --env-file=.env.local --env-file=.env.test.local scripts/rls-check.mjs
+```
+
+Kalau keluar `RLS OK`, user B tidak bisa membaca atau mengubah data user A.
+
+## 3. Deploy ke Vercel
+
+1. Push repo ke GitHub, lalu **Import Project** di Vercel (preset: Vite).
+2. Di **Environment Variables**, isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+3. Deploy. `vercel.json` sudah mengarahkan semua halaman ke `index.html`.
+4. Di Supabase **URL Configuration**, tambahkan domain Vercel (misal `https://mandalart.vercel.app`) ke **Site URL** dan **Redirect URLs**.
+5. Kalau pakai Google login, tambahkan domain yang sama di **Authorized JavaScript origins** di Google Cloud Console.
+
+Setelah dibuka di HP, pilih **Add to Home Screen**. Web akan terpasang seperti aplikasi.
+
+> Catatan free tier: project Supabase gratis di-*pause* kalau 7 hari tidak ada aktivitas. Kalau kamu buka web ini tiap hari, aman.
+
+## 4. Membuka untuk umum (nanti, v2)
+
+Arsitekturnya sudah multi-user. Yang perlu ditambah saat membuka pendaftaran:
+
+- Nyalakan lagi **Allow new users to sign up**.
+- Pasang SMTP sendiri (misal Resend), karena email bawaan Supabase dibatasi ketat.
+- Verifikasi Google OAuth consent screen.
+- Halaman kebijakan privasi dan proteksi spam pendaftaran (misal CAPTCHA di Supabase Auth).
+
+## Struktur folder
+
+```
+src/domain/      aturan inti (tercapai, konsistensi, streak, naik/turun target, ringkasan) — fungsi murni + test
+src/data/        akses Supabase, mapper, hooks TanStack Query
+src/features/    layar: auth, wizard, grid, log, action, archive, settings
+src/components/  shell, primitive UI
+src/design/      token warna (terang & gelap)
+src/dev/         harness visual khusus dev (harness.html), tidak ikut build
+supabase/        migrasi SQL + test-nya
+```
