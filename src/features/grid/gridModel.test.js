@@ -44,3 +44,13 @@ test('goal pct is the mean of aspects that have data', () => {
 test('counts today', () => {
   expect(m.today).toEqual({ done: 1, total: 2 })
 })
+
+test('an unfinished milestone is shown neutral (level 0) but still counts as 0 for the aspect', () => {
+  const t = { goal: 'G', aspects: [
+    { id: 'x', title: 'X', removedActions: [], actions: [act('m', { type: 'milestone' }), act('a'), ...Array(6).fill(null)] },
+    ...Array.from({ length: 7 }, emptyAspect),
+  ] }
+  const r = buildGridModel(t, logs, opts)
+  expect(r.aspects[0].actions[0]).toMatchObject({ pct: 0, level: 0 })
+  expect(r.aspects[0].pct).toBeCloseTo(0.5)
+})

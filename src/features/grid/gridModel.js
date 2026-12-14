@@ -23,7 +23,8 @@ export function buildGridModel(tree, logsByAction, { today, from, to, pending = 
         total++
         if (doneToday) done++
       }
-      return { slot, action, pct, level: colorLevel(pct), hasSuggestion: pending.has(action.id), suggestionKind: pending.get(action.id) ?? null, doneToday }
+      const pendingMilestone = action.type === 'milestone' && !action.completedOn
+      return { slot, action, pct, level: pendingMilestone ? 0 : colorLevel(pct), hasSuggestion: pending.has(action.id), suggestionKind: pending.get(action.id) ?? null, doneToday }
     })
     const pct = aggregate(actions.map((a) => a.pct))
     return { slot: i, id: aspect.id, title: aspect.title, pct, level: colorLevel(pct), actions }
