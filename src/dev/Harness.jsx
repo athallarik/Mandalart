@@ -33,6 +33,32 @@ function GridScreen() {
 }
 register('grid', GridScreen)
 
+import { LogRow } from '@/features/log/LogRow'
+import { LogDatePicker } from '@/features/log/LogDatePicker'
+import { rowsForDate, editableDates } from '@/features/log/logModel'
+
+function LogScreen() {
+  const [all, setAll] = useState(logs)
+  const by = indexLogs(all)
+  const onLog = (actionId, date, patch) => setAll((l) => [...l.filter((x) => !(x.actionId === actionId && x.date === date)), { actionId, date, value: null, done: null, ...l.find((x) => x.actionId === actionId && x.date === date), ...patch }])
+  return (
+    <main className="mx-auto max-w-2xl px-4 pb-10 pt-6">
+      <h1 className="text-[1.375rem] font-bold md:text-[1.75rem]">Catat</h1>
+      <p className="mb-6 mt-1 text-muted">Senin, 14 Desember</p>
+      <LogDatePicker dates={editableDates(today)} value={today} today={today} onChange={() => {}} />
+      <div className="mt-6 flex flex-col gap-8">
+        {rowsForDate(tree, today).slice(0, 3).map((g) => (
+          <section key={g.id}>
+            <h2 className="mb-3 text-[1.125rem] font-bold">{g.title}</h2>
+            <ul className="flex flex-col gap-2">{g.actions.map((a) => <LogRow key={a.id} action={a} log={by.get(a.id)?.get(today)} date={today} today={today} onLog={onLog} />)}</ul>
+          </section>
+        ))}
+      </div>
+    </main>
+  )
+}
+register('log', LogScreen)
+
 const name = new URLSearchParams(location.search).get('s') ?? 'grid'
 const Screen = screens[name] ?? (() => <p>unknown screen</p>)
 createRoot(document.getElementById('root')).render(
