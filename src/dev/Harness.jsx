@@ -83,6 +83,47 @@ function ActionScreen() {
 }
 register('action', ActionScreen)
 
+import LoginPage from '@/features/auth/LoginPage'
+import { StepAspects } from '@/features/wizard/StepAspects'
+import { StepActions } from '@/features/wizard/StepActions'
+import { treeToDraft } from '@/features/wizard/wizardModel'
+import { AppShell } from '@/components/AppShell'
+import { Routes, Route } from 'react-router'
+register('login', LoginPage)
+
+function WizardScreen() {
+  const [draft, setDraft] = useState(() => treeToDraft(tree, today))
+  return (
+    <main className="mx-auto flex max-w-2xl flex-col gap-10 px-4 py-8">
+      <StepAspects draft={draft} setDraft={setDraft} />
+      <StepActions draft={draft} setDraft={setDraft} errors={{ '0:2': 'Isi target awal untuk aksi angka' }} />
+    </main>
+  )
+}
+register('wizard', WizardScreen)
+
+const LONG = 'Membaca dan merangkum minimal satu paper machine learning terbaru setiap hari kerja'
+const stress = {
+  ...tree,
+  goal: 'Menjadi machine learning engineer yang bisa membangun, men-deploy, dan memelihara sistem produksi berskala besar',
+  aspects: tree.aspects.map((a, i) => (i === 0 ? { ...a, title: 'Pengembangan kemampuan teknis', actions: a.actions.map((x) => x && { ...x, title: LONG }) } : a)),
+}
+function StressScreen() {
+  const model = buildGridModel(stress, indexLogs(logs), { today, from: addDays(today, -6), to: today })
+  const noop = () => {}
+  return (
+    <Routes><Route element={<AppShell />}><Route path="*" element={
+      <main className="mx-auto max-w-6xl px-4 pb-10 pt-6 md:px-6 md:pt-8">
+        <GridHeader tree={stress} today={today} streak={123} todayCount={{ done: 64, total: 64 }} />
+        <div className="mx-auto max-w-[56rem]">
+          {window.innerWidth >= 768 ? <MandalartGrid model={model} onAction={noop} onAspect={noop} onAddAction={noop} onAddAspect={noop} />
+            : <MobileGrid model={model} zoomed={new URLSearchParams(location.search).get('zoom') ? 0 : null} setZoomed={noop} onAction={noop} onAddAction={noop} onAddAspect={noop} />}
+        </div>
+      </main>} /></Route></Routes>
+  )
+}
+register('stress', StressScreen)
+
 const name = new URLSearchParams(location.search).get('s') ?? 'grid'
 const Screen = screens[name] ?? (() => <p>unknown screen</p>)
 createRoot(document.getElementById('root')).render(

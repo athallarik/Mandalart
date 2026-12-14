@@ -20,10 +20,10 @@ export function GoalCell({ title, level, compact }) {
 
 export function AspectCell({ title, pct, level, onClick, selected, size = 'md' }) {
   return (
-    <button type="button" onClick={onClick} aria-label={`Aspek ${title}, ${pctLabel(pct)}`}
+    <button type="button" onClick={onClick} title={title} aria-label={`Aspek ${title}, ${pctLabel(pct)}`}
       className={cn(base, hover, 'items-center justify-center border-2 border-kon text-center', LEVEL_TEXT[level], selected && 'shadow-[0_0_0_2px_var(--kon)]')}
       style={levelStyle(level)}>
-      <span className={cn('font-bold leading-tight text-balance line-clamp-3', size === 'lg' ? 'text-[0.9375rem]' : 'text-[0.75rem] md:text-[0.8125rem]')}>{title}</span>
+      <span lang="id" className={cn('w-full break-words font-bold leading-tight text-balance hyphens-auto', size === 'lg' ? 'line-clamp-3 text-[0.9375rem]' : 'line-clamp-2 text-[0.75rem] xl:line-clamp-3 xl:text-[0.8125rem]')}>{title}</span>
       {pct != null && <span className="tabular mt-0.5 text-[0.6875rem] opacity-80">{Math.round(pct * 100)}%</span>}
     </button>
   )
@@ -41,10 +41,10 @@ export function EmptyAspectCell({ onClick, label = 'Tambah aspek' }) {
 export function ActionCell({ cell, onClick, size = 'md' }) {
   const { action, pct, level, doneToday, hasSuggestion } = cell
   return (
-    <button type="button" onClick={onClick}
+    <button type="button" onClick={onClick} title={action.title}
       aria-label={`${action.title}, ${pctLabel(pct)}${doneToday ? ', tercapai hari ini' : ''}${hasSuggestion ? ', ada saran target' : ''}`}
       className={cn(base, hover, LEVEL_TEXT[level])} style={levelStyle(level)}>
-      <span className={cn('leading-snug line-clamp-4 break-words hyphens-auto', size === 'lg' ? 'text-[0.875rem]' : 'text-[0.6875rem] md:text-[0.75rem]', doneToday && 'pr-4')}>{action.title}</span>
+      <span lang="id" className={cn('leading-snug break-words hyphens-auto', size === 'lg' ? 'line-clamp-4 text-[0.875rem]' : 'line-clamp-3 text-[0.6875rem] md:text-[0.75rem] xl:line-clamp-4', doneToday && 'pr-4')}>{action.title}</span>
       <span className="mt-auto flex items-end justify-between gap-1">
         {action.type === 'milestone'
           ? <span className="text-[0.625rem] opacity-75 md:text-[0.6875rem]">{action.completedOn ? 'Selesai' : 'Belum'}</span>
