@@ -15,8 +15,8 @@ export function LogDatePicker({ dates, value, today, onChange }) {
       {dates.map((d) => (
         <button key={d} type="button" role="radio" aria-checked={d === value} onClick={() => onChange(d)}
           className={cn(
-            'pressable h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-[background-color,border-color,color] duration-150',
-            d === value ? 'border-ink bg-ink text-paper' : 'border-rule bg-surface text-muted hover:text-ink',
+            'pressable label h-9 shrink-0 border px-3 transition-[background-color,border-color,color] duration-150',
+            d === value ? 'border-ink bg-ink text-paper' : 'border-rule text-muted hover:border-ink hover:text-ink',
           )}>
           {label(d, today)}
         </button>

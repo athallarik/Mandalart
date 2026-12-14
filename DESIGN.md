@@ -48,9 +48,13 @@ Text on level-4 uses `--on-level-strong`, on level-3 `--on-level-3` (light text 
 
 No purple/blue gradients, no gradient text, no glassmorphism, no emoji icons (Lucide only, 1.75 stroke), no same-size icon-card grids, no eyebrow labels above headings, no hero metrics, no side-stripe callouts, no red for missed days, no modal where an inline control works, no Inter/system display voice.
 
-## v1.1 — Dye per aspect (redesign after first use)
+## v2 — World replaced: Swiss poster (chosen by the user, replaces Ai-zome)
 
-- Each of the 8 aspect slots owns a natural-dye hue (ai indigo, asagi teal, matcha, yamabuki gold, fuji wisteria, beni rose, sora sky, kuri chestnut), defined in OKLCH in `tokens.css` (`[data-hue]`, `.dye[data-level]`). Consistency = depth of that hue; aspect cells always show their hue solid with a consistency meter. Vermilion stays reserved for the hanko.
-- Goal cell is the ink anchor (dark slate in dark mode).
-- Home = header + **Today card** (segment per action in its aspect hue, streak, "Catat sekarang") + grid; desktop puts the Today card in a sticky right column.
-- Motion: one entrance wave over the grid (`.cell-in`, 7 ms non-uniform stagger), spring fill of today segments, tab-bar pill, hanko stamp + 12 ms haptic when a target is reached.
+Everything above about indigo/vermilion and Zen fonts is superseded.
+
+- **Type:** Archivo Variable only. `.display` (wdth 112, 800, -0.035em) for goal and page titles; `.numeral` (wdth 125, 800, tabular) for every count and percentage; `.label` (11px, 600, +0.08em, uppercase) for metadata.
+- **Palette:** off-white paper #F3F2EE / ink #111, hairline rules #D9D6CE; dark: #0F0F0F / #EEECE7. One signal red (#CC2A15 light, #FF4B31 dark) only for: the goal cell, "done today" squares, the daily CTA, streak.
+- **Consistency** = ink density (levels 1–4 from pale grey to solid ink). Aspects are numbered 01–08, not coloured.
+- **Shape:** square corners everywhere (2px on controls), no cards: sections are opened by a 2px ink rule and a label; lists are divided by hairlines.
+- **Signature move:** the Mandalart set like a Swiss poster grid — 1px rules between cells, a 2px ink frame around the core block, the goal as the one red block, big numerals in aspect cells, empty aspect blocks showing only their large outline number.
+- **Motion:** unchanged (grid entrance wave, today squares fill, tab indicator bar, red stamp + haptic).

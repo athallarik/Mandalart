@@ -12,7 +12,7 @@ export function StepGoal({ draft, setDraft, error }) {
         placeholder="Contoh: Lulus dengan IPK ≥ 3,8 dan siap kerja sebagai ML engineer"
         aria-invalid={Boolean(error)}
         aria-describedby="goal-hint"
-        className="w-full resize-none rounded-[var(--radius-panel)] border border-rule bg-surface p-4 font-display text-[1.375rem] leading-snug text-ink outline-none transition-[border-color] duration-150 placeholder:font-sans placeholder:text-base placeholder:text-muted/70 focus:border-kon aria-[invalid=true]:border-danger md:text-[1.75rem]"
+        className="w-full resize-none rounded-[var(--radius-panel)] border border-rule bg-surface p-4 display text-[1.375rem] leading-snug text-ink outline-none transition-[border-color] duration-150 placeholder:font-sans placeholder:text-base placeholder:text-muted/70 focus:border-kon aria-[invalid=true]:border-danger md:text-[1.75rem]"
       />
       {error
         ? <p className="text-sm text-danger" role="alert">{error}</p>

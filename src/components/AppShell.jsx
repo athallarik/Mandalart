@@ -15,11 +15,11 @@ export function AppShell() {
   const { pathname } = useLocation()
   return (
     <div className="min-h-dvh pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <header className="sticky top-0 z-30 border-b border-rule bg-paper/90 backdrop-blur-sm pt-[env(safe-area-inset-top)]">
+      <header className="sticky top-0 z-30 border-b border-ink bg-paper pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex h-14 max-w-[84rem] items-center gap-6 px-4 md:px-6">
           <NavLink to="/" className="flex items-center gap-2.5" aria-label="Mandalart, beranda">
-            <Mark size={24} />
-            <span className="font-display text-lg">Mandalart</span>
+            <Mark size={22} />
+            <span className="display text-[1.125rem] tracking-[-0.02em]">Mandalart</span>
           </NavLink>
           <nav className="ml-auto hidden items-center gap-1 md:flex" aria-label="Utama">
             {NAV.map(({ to, label, icon: Icon, end, primary }) => (
@@ -28,10 +28,10 @@ export function AppShell() {
                 to={to}
                 end={end}
                 className={({ isActive }) => cn(
-                  'pressable inline-flex h-9 items-center gap-2 rounded-[var(--radius-control)] px-3 text-[0.9375rem] font-medium transition-[background-color,color,transform] duration-150',
+                  'pressable label inline-flex h-9 items-center gap-2 px-3 transition-[background-color,color,transform] duration-150',
                   primary
-                    ? 'bg-kon text-on-kon hover:bg-kon-hover ml-2'
-                    : isActive ? 'bg-sunk text-ink' : 'text-muted hover:bg-sunk hover:text-ink',
+                    ? 'ml-2 bg-shu text-on-shu hover:bg-shu-hover'
+                    : isActive ? 'text-ink underline decoration-2 underline-offset-[10px]' : 'text-muted hover:text-ink',
                 )}
               >
                 <Icon className="size-4" strokeWidth={1.75} aria-hidden />
@@ -47,24 +47,24 @@ export function AppShell() {
       </motion.div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-surface/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Utama"
       >
         <ul className="mx-auto grid h-16 max-w-md grid-cols-4">
           {NAV.map(({ to, label, icon: Icon, end, primary }) => (
-            <li key={to} className="grid place-items-center">
+            <li key={to} className="flex">
               <NavLink
                 to={to}
                 end={end}
                 className={({ isActive }) => cn(
-                  'pressable relative flex flex-col items-center gap-0.5 rounded-xl px-3 py-1.5 text-[0.6875rem] font-medium transition-[color,transform] duration-150',
-                  primary ? 'bg-kon px-4 text-on-kon shadow-[var(--shadow-float)]' : isActive ? 'text-ink' : 'text-muted',
+                  'pressable relative flex h-full w-full flex-col items-center justify-center gap-1 text-[0.625rem] font-semibold uppercase tracking-[0.08em] transition-[color,transform] duration-150',
+                  primary ? 'bg-shu text-on-shu' : isActive ? 'text-ink' : 'text-muted',
                 )}
               >
                 {({ isActive }) => (
                   <>
                     {isActive && !primary && (
-                      <motion.span layoutId="tab-pill" className="absolute inset-0 -z-10 rounded-xl bg-sunk" transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }} />
+                      <motion.span layoutId="tab-pill" className="absolute inset-x-3 top-0 h-[3px] bg-ink" transition={{ type: 'spring', duration: 0.35, bounce: 0.15 }} />
                     )}
                     <Icon className="size-5" strokeWidth={isActive ? 2.1 : 1.75} aria-hidden />
                     {label}

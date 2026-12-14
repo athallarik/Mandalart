@@ -7,8 +7,8 @@ export function Page({ title, subtitle, actions, children, className, width = 'm
       {(title || actions) && (
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            {title && <h1 className="text-[1.375rem] font-bold leading-tight text-balance md:text-[1.75rem]">{title}</h1>}
-            {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+            {subtitle && <p className="label mb-2 text-muted">{subtitle}</p>}
+            {title && <h1 className="display text-[2.25rem] text-balance md:text-[3rem]">{title}</h1>}
           </div>
           {actions && <div className="flex gap-2">{actions}</div>}
         </div>

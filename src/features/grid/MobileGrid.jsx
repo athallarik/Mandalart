@@ -20,7 +20,7 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
 
   if (zoomed == null) {
     return (
-      <motion.div key="core" className="grid grid-cols-3 gap-2" role="group" aria-label="Tujuan dan aspek"
+      <motion.div key="core" className="grid grid-cols-3 gap-px border-2 border-ink bg-ink" role="group" aria-label="Tujuan dan aspek"
         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2 }}>
         {RING.map((slot, k) => {
           if (slot === -1) return <GoalCell key="g" title={model.goal.title} compact i={k} />
@@ -43,20 +43,18 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
         <button type="button" onClick={() => setZoomed(null)} className="pressable inline-flex h-10 items-center gap-1 rounded-[var(--radius-control)] pr-3 text-[0.9375rem] font-medium">
           <ChevronLeft className="size-5" aria-hidden />Semua aspek
         </button>
-        <span data-hue={zoomed} className="ml-1 flex min-w-0 items-center gap-2 truncate text-sm text-muted" aria-hidden>
-          <span className="dye-dot size-2.5 shrink-0 rounded-full" />{idx + 1}/{filled.length}
-        </span>
+        <span className="label ml-1 text-muted tabular" aria-hidden>{idx + 1} / {filled.length}</span>
         {filled.length > 1 && (
           <div className="ml-auto flex">
-            <button type="button" onClick={() => go(-1)} aria-label="Aspek sebelumnya" className="pressable grid size-10 place-items-center rounded-full text-muted hover:bg-sunk"><ChevronLeft className="size-5" aria-hidden /></button>
-            <button type="button" onClick={() => go(1)} aria-label="Aspek berikutnya" className="pressable grid size-10 place-items-center rounded-full text-muted hover:bg-sunk"><ChevronRight className="size-5" aria-hidden /></button>
+            <button type="button" onClick={() => go(-1)} aria-label="Aspek sebelumnya" className="pressable grid size-10 place-items-center rounded-none text-muted hover:bg-sunk"><ChevronLeft className="size-5" aria-hidden /></button>
+            <button type="button" onClick={() => go(1)} aria-label="Aspek berikutnya" className="pressable grid size-10 place-items-center rounded-none text-muted hover:bg-sunk"><ChevronRight className="size-5" aria-hidden /></button>
           </div>
         )}
       </div>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={zoomed}
-          className="grid touch-pan-y grid-cols-3 gap-2"
+          className="grid touch-pan-y grid-cols-3 gap-px border border-rule bg-rule"
           role="group"
           aria-label={`Aspek ${aspect.title}`}
           drag={filled.length > 1 ? 'x' : false}
@@ -79,8 +77,8 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
               )
             }
             const cell = aspect.actions[s]
-            if (!cell.action) return readOnly ? <div key={s} className="aspect-square rounded-[var(--radius-cell)] bg-[var(--cell-empty)]" /> : <EmptyActionCell key={s} hue={zoomed} i={k} onClick={() => onAddAction(aspect, s)} />
-            return <ActionCell key={s} cell={cell} hue={zoomed} size="lg" i={k} onClick={() => onAction(cell)} />
+            if (!cell.action) return readOnly ? <div key={s} className="aspect-square rounded-[var(--radius-cell)] bg-[var(--cell-empty)]" /> : <EmptyActionCell key={s} i={k} onClick={() => onAddAction(aspect, s)} />
+            return <ActionCell key={s} cell={cell} size="lg" i={k} onClick={() => onAction(cell)} />
           })}
         </motion.div>
       </AnimatePresence>

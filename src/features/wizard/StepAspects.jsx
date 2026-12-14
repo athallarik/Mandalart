@@ -14,7 +14,7 @@ export function StepAspects({ draft, setDraft }) {
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         {RING.map((slot) =>
           slot === -1 ? (
-            <div key="goal" className="order-first grid min-h-16 sm:min-h-24 place-items-center rounded-[var(--radius-cell)] bg-kon p-3 text-center font-display text-on-kon sm:order-none">
+            <div key="goal" className="order-first grid min-h-16 sm:min-h-24 place-items-center rounded-[var(--radius-cell)] bg-kon p-3 text-center display text-on-kon sm:order-none">
               <span className="line-clamp-4 text-balance">{draft.goal}</span>
             </div>
           ) : (
@@ -22,7 +22,7 @@ export function StepAspects({ draft, setDraft }) {
               'order-[var(--o)] flex flex-col sm:order-none sm:min-h-24 gap-1 rounded-[var(--radius-cell)] border bg-surface p-3 transition-[border-color] duration-150 focus-within:border-kon',
               draft.aspects[slot].title.trim() ? 'border-rule-strong' : 'border-dashed border-rule-strong',
             )}>
-              <span className="flex items-center gap-1.5 text-xs font-medium text-muted tabular"><span className="dye-dot size-2 rounded-full" aria-hidden />Aspek {slot + 1}</span>
+              <span className="flex items-center gap-1.5 text-xs font-medium text-muted tabular"><span className="dye-dot size-2 rounded-none" aria-hidden />Aspek {slot + 1}</span>
               <input
                 value={draft.aspects[slot].title}
                 maxLength={40}

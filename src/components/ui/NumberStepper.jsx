@@ -29,7 +29,7 @@ export function NumberStepper({ label, value, unit, onChange, disabled, hideLabe
           placeholder="—"
           disabled={disabled}
           onChange={(e) => onChange(e.target.value === '' ? null : Math.max(0, Number(e.target.value)))}
-          className="tabular h-10 w-14 rounded sm:h-11 sm:w-16-[var(--radius-control)] border border-rule bg-surface text-center font-medium text-ink outline-none transition-[border-color] duration-150 [appearance:textfield] focus:border-kon [&::-webkit-inner-spin-button]:appearance-none"
+          className="numeral h-10 w-14 rounded-[var(--radius-control)] border border-ink/40 bg-transparent text-center text-[1.125rem] text-ink sm:h-11 sm:w-16 outline-none transition-[border-color] duration-150 [appearance:textfield] focus:border-ink [&::-webkit-inner-spin-button]:appearance-none"
         />
       </div>
       <button type="button" className={btn} onClick={() => bump(1)} disabled={disabled} aria-label="Tambah 1"><Plus className="size-4" aria-hidden /></button>

@@ -5,7 +5,7 @@ export function PeriodSummary({ tree, summary, heading = 'Ringkasan periode' }) 
   const { bestAspect, worstAspect, topGrowth, daysLogged, longestStreak } = summary
   return (
     <section className="rounded-[var(--radius-panel)] border border-rule bg-surface p-5 md:p-6" aria-labelledby="summary-h">
-      <h2 id="summary-h" className="font-display text-[1.375rem] leading-tight md:text-[1.75rem]">{heading}</h2>
+      <h2 id="summary-h" className="display text-[1.375rem] leading-tight md:text-[1.75rem]">{heading}</h2>
       <p className="mt-1 text-muted">{formatDate(tree.periodStart)} – {formatDate(tree.archivedOn && tree.archivedOn < tree.periodEnd ? tree.archivedOn : tree.periodEnd)}</p>
       <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2">
         <Item label="Hari mencatat" value={<><span className="tabular">{daysLogged}</span> hari</>} />

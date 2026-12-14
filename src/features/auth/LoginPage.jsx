@@ -66,9 +66,9 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-3">
           <Mark size={36} />
-          <span className="font-display text-2xl">Mandalart</span>
+          <span className="display text-[1.5rem]">Mandalart</span>
         </div>
-        <h1 className="mt-8 text-[1.75rem] font-bold leading-tight text-balance">Satu tujuan, delapan arah, enam puluh empat langkah.</h1>
+        <h1 className="display mt-10 text-[2.5rem] text-balance">Satu tujuan, delapan arah, enam puluh empat langkah.</h1>
         <p className="mt-3 text-muted">Masuk untuk mencatat progres hari ini.</p>
 
         {status.kind === 'sent' ? (

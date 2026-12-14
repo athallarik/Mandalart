@@ -13,7 +13,7 @@ export function CheckToggle({ label, checked, onChange, disabled, className }) {
       onClick={() => onChange(!checked)}
       className={cn(
         'pressable grid size-11 place-items-center rounded-[var(--radius-control)] border transition-[background-color,border-color,transform] duration-150',
-        checked ? 'border-kon bg-kon text-on-kon' : 'border-rule-strong bg-surface text-transparent hover:border-kon',
+        checked ? 'border-ink bg-ink text-paper' : 'border-ink/40 bg-transparent text-transparent hover:border-ink',
         'disabled:opacity-40',
         className,
       )}

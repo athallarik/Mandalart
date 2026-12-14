@@ -1,21 +1,14 @@
-/** Brand mark: a 3x3 Mandalart block dyed at different depths. */
-const LEVELS = [2, 3, 1, 4, 4, 2, 1, 3, 2]
+/** Brand mark: a 3x3 block, ink cells with the goal in signal red. */
+const FILL = [3, 4, 2, 4, -1, 3, 2, 4, 1]
 
 export function Mark({ size = 28, className }) {
-  const cell = 8
-  const gap = 2
+  const c = 8.5
+  const g = 1.25
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" className={className} aria-hidden>
-      {LEVELS.map((lv, i) => (
-        <rect
-          key={i}
-          x={(i % 3) * (cell + gap)}
-          y={Math.floor(i / 3) * (cell + gap)}
-          width={cell}
-          height={cell}
-          rx={1.5}
-          fill={i === 4 ? 'var(--kon)' : `var(--level-${lv})`}
-        />
+      {FILL.map((lv, i) => (
+        <rect key={i} x={(i % 3) * (c + g)} y={Math.floor(i / 3) * (c + g)} width={c} height={c}
+          fill={lv === -1 ? 'var(--shu)' : `var(--level-${lv})`} />
       ))}
     </svg>
   )

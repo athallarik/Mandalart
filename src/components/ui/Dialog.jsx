@@ -14,13 +14,13 @@ export function Dialog({ open, onOpenChange, title, description, children, foote
             sheetOnMobile ? 'sheet-panel' : 'dialog-panel',
           )}
         >
-          {sheetOnMobile && <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-rule-strong md:hidden" aria-hidden />}
+          {sheetOnMobile && <div className="mx-auto mt-2 h-1 w-10 rounded-none bg-rule-strong md:hidden" aria-hidden />}
           <div className="flex items-start justify-between gap-4 px-5 pt-4 md:pt-5">
             <div>
               <RD.Title className="text-lg font-bold">{title}</RD.Title>
               {description && <RD.Description className="mt-1 text-sm text-muted">{description}</RD.Description>}
             </div>
-            <RD.Close className="pressable -mr-2 -mt-1 grid size-10 place-items-center rounded-full text-muted hover:bg-sunk hover:text-ink" aria-label="Tutup">
+            <RD.Close className="pressable -mr-2 -mt-1 grid size-10 place-items-center rounded-none text-muted hover:bg-sunk hover:text-ink" aria-label="Tutup">
               <X className="size-5" aria-hidden />
             </RD.Close>
           </div>

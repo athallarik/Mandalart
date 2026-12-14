@@ -11,7 +11,7 @@ function Tip({ active, payload, unit }) {
   if (!active || !payload?.length) return null
   const p = payload[0].payload
   return (
-    <div className="rounded-[10px] border border-rule bg-surface px-3 py-2 text-sm shadow-[var(--shadow-float)]">
+    <div className="rounded-none border border-rule bg-surface px-3 py-2 text-sm shadow-[var(--shadow-float)]">
       <p className="font-medium">{formatShortDate(p.date)}</p>
       <p className="tabular text-muted">Target {formatNumber(p.target)} {unit}</p>
       <p className="tabular">{p.actual == null ? 'Tidak dicatat' : `Tercatat ${formatNumber(p.actual)} ${unit}`}</p>

@@ -7,7 +7,7 @@ import { ActionCell, AspectCell, EmptyActionCell, EmptyAspectCell, GoalCell } fr
  */
 export function MandalartGrid({ model, onAction, onAspect, onAddAction, onAddAspect, readOnly }) {
   return (
-    <div className="grid grid-cols-3 gap-2 lg:gap-3" role="group" aria-label="Grid Mandalart">
+    <div className="grid grid-cols-3 gap-1.5 lg:gap-2.5" role="group" aria-label="Grid Mandalart">
       {RING.map((slot, block) =>
         slot === -1
           ? <CoreBlock key="core" model={model} onAspect={onAspect} onAddAspect={onAddAspect} readOnly={readOnly} block={block} />
@@ -18,12 +18,14 @@ export function MandalartGrid({ model, onAction, onAspect, onAddAction, onAddAsp
   )
 }
 
-function Block({ children, label, empty }) {
+function Block({ children, label, empty, core }) {
   return (
     <div role="group" aria-label={label}
       className={empty
-        ? 'grid aspect-square place-items-center rounded-[12px] border border-dashed border-rule'
-        : 'grid grid-cols-3 gap-1 rounded-[12px] bg-surface p-1 shadow-[0_0_0_1px_var(--rule)] lg:gap-1.5 lg:p-1.5'}>
+        ? 'grid aspect-square place-items-center border border-rule'
+        : core
+          ? 'grid grid-cols-3 gap-px border-2 border-ink bg-ink'
+          : 'grid grid-cols-3 gap-px border border-rule bg-rule'}>
       {children}
     </div>
   )
@@ -31,7 +33,7 @@ function Block({ children, label, empty }) {
 
 function CoreBlock({ model, onAspect, onAddAspect, readOnly, block }) {
   return (
-    <Block label="Tujuan dan aspek">
+    <Block label="Tujuan dan aspek" core>
       {RING.map((slot, k) => {
         const i = block * 9 + k
         if (slot === -1) return <GoalCell key="g" title={model.goal.title} i={i} />
@@ -49,9 +51,9 @@ function AspectBlock({ aspect, onAction, onAspect, onAddAction, onAddAspect, rea
       <Block label={`Aspek ${aspect.slot + 1} kosong`} empty>
         {!readOnly && (
           <button type="button" onClick={() => onAddAspect(aspect.slot)}
-            className="pressable flex flex-col items-center gap-2 rounded-[var(--radius-panel)] px-4 py-3 text-muted transition-[color,background-color] duration-150 hover:bg-sunk hover:text-ink">
-            <span className="grid size-9 place-items-center rounded-full border border-dashed border-rule-strong"><Plus className="size-4" aria-hidden /></span>
-            <span className="text-sm font-medium">Tambah aspek</span>
+            className="pressable flex flex-col items-center gap-2 px-4 py-3 text-muted transition-[color] duration-150 hover:text-ink">
+            <span className="numeral text-[2.75rem] text-rule-strong">{String(aspect.slot + 1).padStart(2, '0')}</span>
+            <span className="label flex items-center gap-1"><Plus className="size-3" aria-hidden />Tambah aspek</span>
           </button>
         )}
       </Block>
@@ -66,9 +68,9 @@ function AspectBlock({ aspect, onAction, onAspect, onAddAction, onAddAspect, rea
         if (!cell.action) {
           return readOnly
             ? <div key={s} className="aspect-square rounded-[var(--radius-cell)] bg-[var(--cell-empty)]" />
-            : <EmptyActionCell key={s} hue={aspect.slot} i={i} onClick={() => onAddAction(aspect, s)} />
+            : <EmptyActionCell key={s} i={i} onClick={() => onAddAction(aspect, s)} />
         }
-        return <ActionCell key={s} cell={cell} hue={aspect.slot} i={i} onClick={() => onAction(cell)} />
+        return <ActionCell key={s} cell={cell} i={i} onClick={() => onAction(cell)} />
       })}
     </Block>
   )

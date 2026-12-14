@@ -61,12 +61,12 @@ export default function ActionDetailPage() {
     <Page width="max-w-3xl">
       <Link to={archivedId ? `/arsip/${archivedId}` : '/'} className="mb-4 inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-kon">
         <ArrowLeft className="size-4" aria-hidden />
-        {aspect && <span data-hue={aspect.position} className="dye-dot size-2.5 rounded-full" aria-hidden />}
+        {aspect && <span data-hue={aspect.position} className="dye-dot size-2.5 rounded-none" aria-hidden />}
         {aspect?.title ?? 'Kembali'}
       </Link>
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[1.375rem] font-bold leading-tight text-balance md:text-[1.75rem]">{action.title}</h1>
+          <h1 className="display text-[2rem] text-balance md:text-[2.75rem]">{action.title}</h1>
           <p className="mt-1 text-muted">
             {TYPE_LABEL[action.type]}
             {action.type === 'numeric' && <> · target sekarang <span className="tabular text-ink">{formatNumber(action.currentTarget)} {action.unit}</span></>}
@@ -105,8 +105,8 @@ export default function ActionDetailPage() {
                   <StepChart series={buildChartSeries(action, byDate, from, end)} unit={action.unit} />
                   <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
                     <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-kon" aria-hidden />Target</span>
-                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-kon" aria-hidden />Tercapai</span>
-                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full border-[1.75px] border-kon" aria-hidden />Di bawah target</span>
+                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-none bg-kon" aria-hidden />Tercapai</span>
+                    <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-none border-[1.75px] border-kon" aria-hidden />Di bawah target</span>
                   </p>
                 </>
               )
@@ -122,9 +122,9 @@ export default function ActionDetailPage() {
 
 function Stat({ label, value, note }) {
   return (
-    <div className="rounded-[var(--radius-panel)] border border-rule bg-surface px-4 py-3">
+    <div className="border-t-2 border-ink pt-2">
       <dt className="text-xs text-muted">{label}</dt>
-      <dd className="tabular mt-0.5 text-lg font-bold">{value}</dd>
+      <dd className="numeral mt-2 text-[1.75rem]">{value}</dd>
       {note && <dd className="text-xs text-muted">{note}</dd>}
     </div>
   )

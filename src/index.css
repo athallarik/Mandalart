@@ -1,7 +1,4 @@
-@import '@fontsource/zen-kaku-gothic-new/latin-400.css';
-@import '@fontsource/zen-kaku-gothic-new/latin-500.css';
-@import '@fontsource/zen-kaku-gothic-new/latin-700.css';
-@import '@fontsource/zen-old-mincho/latin-600.css';
+@import '@fontsource-variable/archivo/wdth.css';
 @import './design/tokens.css';
 @import 'tailwindcss';
 
@@ -20,11 +17,13 @@
   --color-shu: var(--shu);
   --color-shu-tint: var(--shu-tint);
   --color-danger: var(--danger);
-  --font-sans: 'Zen Kaku Gothic New', ui-sans-serif, sans-serif;
-  --font-display: 'Zen Old Mincho', 'Zen Kaku Gothic New', serif;
-  --radius-control: 10px;
-  --radius-panel: 14px;
-  --radius-cell: 6px;
+  --font-sans: 'Archivo Variable', ui-sans-serif, sans-serif;
+  --font-display: 'Archivo Variable', ui-sans-serif, sans-serif;
+  --radius-control: 2px;
+  --radius-panel: 0px;
+  --radius-cell: 0px;
+  --color-on-shu: var(--on-shu);
+  --color-shu-hover: var(--shu-hover);
   --shadow-float: var(--shadow-float);
   --ease-out: var(--ease-out);
 }
@@ -33,7 +32,8 @@
   html { -webkit-text-size-adjust: 100%; }
   body {
     @apply bg-paper text-ink font-sans antialiased;
-    font-feature-settings: 'palt' 0;
+    font-feature-settings: 'ss01' 0;
+    letter-spacing: -0.005em;
     min-height: 100dvh;
     -webkit-tap-highlight-color: transparent;
   }
@@ -71,7 +71,7 @@
   /* bottom sheet on phones, centered dialog from md up */
   .sheet-panel {
     left: 0; right: 0; bottom: 0;
-    border-radius: 18px 18px 0 0;
+    border-radius: 0;
     padding-bottom: max(1rem, env(safe-area-inset-bottom));
     transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
   }
@@ -99,3 +99,10 @@
 @keyframes cell-in { from { opacity: 0; transform: scale(0.94); } }
 .cell-in { animation: cell-in 420ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 80) * 7ms); }
 @media (prefers-reduced-motion: reduce) { .cell-in { animation: none; } }
+
+@layer components {
+  /* Swiss display voice: wide, heavy, tight */
+  .display { font-family: var(--font-display); font-stretch: 112%; font-weight: 800; letter-spacing: -0.035em; line-height: 0.98; }
+  .numeral { font-family: var(--font-display); font-stretch: 125%; font-weight: 800; letter-spacing: -0.05em; line-height: 0.85; font-variant-numeric: tabular-nums; }
+  .label { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+}

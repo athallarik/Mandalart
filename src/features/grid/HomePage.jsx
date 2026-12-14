@@ -110,16 +110,13 @@ export default function HomePage() {
 
 function Legend() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted">
-      <span className="flex items-center gap-1.5" data-hue="0">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule pt-3 text-muted">
+      <span className="label flex items-center gap-2">
         Konsistensi 7 hari
-        <span className="flex gap-0.5" aria-hidden>{[1, 2, 3, 4].map((l) => <span key={l} data-level={l} className="dye size-3 rounded-[3px]" />)}</span>
-        <span className="sr-only">: makin pekat makin konsisten</span>
+        <span className="flex" aria-hidden>{[1, 2, 3, 4].map((l) => <span key={l} data-level={l} className="dye size-3" />)}</span>
+        <span className="sr-only">: makin gelap makin konsisten</span>
       </span>
-      <span className="flex items-center gap-1.5">
-        <svg viewBox="0 0 20 20" className="size-3.5" aria-hidden><circle cx="10" cy="10" r="8.6" fill="none" stroke="var(--shu)" strokeWidth="1.8" /></svg>
-        Tercapai hari ini
-      </span>
+      <span className="label flex items-center gap-2"><svg viewBox="0 0 14 14" className="size-3" aria-hidden><rect width="14" height="14" fill="var(--shu)" /></svg>Tercapai hari ini</span>
     </div>
   )
 }

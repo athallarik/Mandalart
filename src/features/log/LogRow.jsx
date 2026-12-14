@@ -24,20 +24,17 @@ export function LogRow({ action, log, date, today, onLog, readOnly, hue }) {
   }, [achieved])
 
   return (
-    <li data-hue={hue} className={cn(
-      'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-panel)] border px-3 py-2.5 transition-[background-color,border-color] duration-300 sm:px-4 sm:py-3',
-      achieved ? 'dye-tint border-transparent' : 'border-rule bg-surface',
-    )}>
+    <li data-hue={hue} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
       <div className="flex min-w-0 flex-1 basis-32 items-center gap-2.5">
         <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
           <AnimatePresence mode="popLayout" initial={false}>
             {achieved
-              ? <Hanko key="h" size={22} />
-              : <svg key="e" viewBox="0 0 20 20" width={22} height={22}><circle cx="10" cy="10" r="8.6" fill="none" stroke="var(--rule-strong)" strokeWidth="1.2" strokeDasharray="2.5 2.5" /></svg>}
+              ? <Hanko key="h" size={14} />
+              : <svg key="e" viewBox="0 0 14 14" width={14} height={14}><rect x="0.5" y="0.5" width="13" height="13" fill="none" stroke="var(--rule-strong)" /></svg>}
           </AnimatePresence>
         </span>
         <div className="min-w-0">
-          <Link to={`/aksi/${action.id}`} className="block font-medium leading-snug hover:underline hover:underline-offset-4">{action.title}</Link>
+          <Link to={`/aksi/${action.id}`} className={cn('block font-semibold leading-snug hover:underline hover:underline-offset-4',)}>{action.title}</Link>
           {action.type === 'numeric' && (
             <p className="tabular text-sm text-muted">Target {formatNumber(target)} {action.unit}</p>
           )}

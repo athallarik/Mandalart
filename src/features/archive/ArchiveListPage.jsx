@@ -22,7 +22,7 @@ export default function ArchiveListPage() {
             <li key={m.id}>
               <Link to={`/arsip/${m.id}`} className="pressable flex items-center gap-4 rounded-[var(--radius-panel)] border border-rule bg-surface px-4 py-3.5 hover:border-rule-strong">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-lg">{m.goal}</p>
+                  <p className="truncate display text-lg">{m.goal}</p>
                   <p className="text-sm text-muted">{formatDate(m.periodStart)} – {formatDate(m.periodEnd)}</p>
                 </div>
                 <ChevronRight className="size-5 text-muted" aria-hidden />

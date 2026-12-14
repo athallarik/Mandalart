@@ -1,28 +1,35 @@
-/* Primitive → semantic tokens. Components use semantic names only. */
+/* Swiss poster system: off-white ground, ink, hairline rules, one signal red.
+   Components use semantic names only. */
 :root {
-  --paper: #f6f2ea;
-  --surface: #fffdf8;
-  --surface-sunk: #efe9de;
-  --rule: #e3dccd;
-  --rule-strong: #cbbfa9;
-  --ink: #1f1c18;
-  --ink-muted: #5c564c;
-  --kon: #23407d;
-  --kon-hover: #1b3266;
-  --on-kon: #fffdf8;
-  --kon-tint: #e4eaf4;
-  --shu: #c4412a;
-  --shu-tint: #f8e4de;
-  --danger: #a3261b;
-  --level-0: #eee8dc;
-  --level-1: #dde4ef;
-  --level-2: #afbfda;
-  --level-3: #526ea4;
-  --level-4: #23407d;
-  --on-level: #1f1c18;
-  --on-level-strong: #fffdf8;
-  --on-level-3: #fffdf8;
-  --shadow-float: 0 1px 2px rgb(31 28 24 / 0.08), 0 12px 28px -14px rgb(31 28 24 / 0.28);
+  --paper: #f3f2ee;
+  --surface: #fbfaf7;
+  --surface-sunk: #e9e7e1;
+  --rule: #d9d6ce;
+  --rule-strong: #a9a59b;
+  --ink: #111111;
+  --ink-muted: #5b5852;
+  --kon: #111111;          /* primary control colour = ink */
+  --kon-hover: #2c2c2c;
+  --on-kon: #fbfaf7;
+  --kon-tint: #e9e7e1;
+  --shu: #cc2a15;          /* signal red: done today, goal, the daily CTA */
+  --shu-hover: #b32410;
+  --on-shu: #ffffff;
+  --shu-tint: #f6e1dc;
+  --danger: #b3261e;
+  /* consistency = ink density */
+  --level-0: #e9e7e1;
+  --level-1: #d4d1c8;
+  --level-2: #a19d93;
+  --level-3: #57544e;
+  --level-4: #111111;
+  --on-level: #111111;
+  --on-level-3: #fbfaf7;
+  --on-level-strong: #fbfaf7;
+  --cell-empty: #ecebe6;
+  --goal-bg: #cc2a15;
+  --goal-ink: #ffffff;
+  --shadow-float: 0 1px 0 rgb(17 17 17 / 0.06), 0 14px 32px -16px rgb(17 17 17 / 0.35);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur-base: 220ms;
@@ -32,71 +39,44 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #14161b;
-    --surface: #1b1e25;
-    --surface-sunk: #171a20;
-    --rule: #2c3039;
-    --rule-strong: #3d4350;
-    --ink: #ece6da;
-    --ink-muted: #a9a396;
-    --kon: #8ea8e6;
-    --kon-hover: #a8bdf0;
-    --on-kon: #10131a;
-    --kon-tint: #1f2a40;
-    --shu: #ec6c52;
-    --shu-tint: #3a211c;
+    --paper: #0f0f0f;
+    --surface: #161616;
+    --surface-sunk: #1d1d1c;
+    --rule: #2b2a28;
+    --rule-strong: #4a4844;
+    --ink: #eeece7;
+    --ink-muted: #a3a09a;
+    --kon: #eeece7;
+    --kon-hover: #ffffff;
+    --on-kon: #0f0f0f;
+    --kon-tint: #1d1d1c;
+    --shu: #ff4b31;
+    --shu-hover: #ff6a53;
+    --on-shu: #0f0f0f;
+    --shu-tint: #3a1712;
     --danger: #f08a7e;
-    --level-0: #1f232b;
-    --level-1: #233150;
-    --level-2: #2e4778;
-    --level-3: #3f5c9a;
-    --level-4: #8ea8e6;
-    --on-level: #ece6da;
-    --on-level-strong: #10131a;
-    --on-level-3: #ece6da;
-    --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px -14px rgb(0 0 0 / 0.7);
+    --level-0: #1d1d1c;
+    --level-1: #34332f;
+    --level-2: #6a6862;
+    --level-3: #b2afa8;
+    --level-4: #eeece7;
+    --on-level: #eeece7;
+    --on-level-3: #0f0f0f;
+    --on-level-strong: #0f0f0f;
+    --cell-empty: #191918;
+    --goal-bg: #ff4b31;
+    --goal-ink: #0f0f0f;
+    --shadow-float: 0 1px 0 rgb(0 0 0 / 0.5), 0 14px 32px -16px rgb(0 0 0 / 0.8);
     color-scheme: dark;
   }
 }
 
-/* ── Dye system: each aspect slot has its own natural-dye hue; consistency = depth of dye ── */
-:root {
-  --dl1: 0.945; --dc1: 0.032;
-  --dl2: 0.875; --dc2: 0.07;
-  --dl3: 0.72;  --dc3: 0.12;
-  --dl4: 0.47;  --dc4: 0.13;
-  --dt1: var(--ink); --dt2: var(--ink); --dt3: var(--ink); --dt4: #fffdf8;
-  --cell-empty: #efe9de;
-  --goal-bg: #1f1c18;
-  --goal-ink: #f6f2ea;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --dl1: 0.29; --dc1: 0.04;
-    --dl2: 0.37; --dc2: 0.075;
-    --dl3: 0.5;  --dc3: 0.115;
-    --dl4: 0.7;  --dc4: 0.11;
-    --dt1: #ece6da; --dt2: #ece6da; --dt3: #f6f2ea; --dt4: #14161b;
-    --cell-empty: #1c1f26;
-    --goal-bg: #2b2f39;
-    --goal-ink: #f6f2ea;
-  }
-}
-[data-hue='0'] { --h: 264; } /* ai — indigo */
-[data-hue='1'] { --h: 195; } /* asagi — teal */
-[data-hue='2'] { --h: 140; } /* matcha — green */
-[data-hue='3'] { --h: 78; }  /* yamabuki — gold */
-[data-hue='4'] { --h: 305; } /* fuji — wisteria */
-[data-hue='5'] { --h: 8; }   /* beni — rose */
-[data-hue='6'] { --h: 232; } /* sora — sky */
-[data-hue='7'] { --h: 48; }  /* kuri — chestnut */
-
+/* consistency fills (aspect hue is not used in this world; aspects are numbered) */
 .dye { background-color: var(--cell-empty); color: var(--ink); }
-.dye[data-level='1'] { background-color: oklch(var(--dl1) var(--dc1) var(--h)); color: var(--dt1); }
-.dye[data-level='2'] { background-color: oklch(var(--dl2) var(--dc2) var(--h)); color: var(--dt2); }
-.dye[data-level='3'] { background-color: oklch(var(--dl3) var(--dc3) var(--h)); color: var(--dt3); }
-.dye[data-level='4'] { background-color: oklch(var(--dl4) var(--dc4) var(--h)); color: var(--dt4); }
-.dye-solid { background-color: oklch(var(--dl4) var(--dc4) var(--h)); color: var(--dt4); }
-.dye-ink { color: oklch(calc(var(--dl4) - 0.02) var(--dc4) var(--h)); }
-.dye-tint { background-color: oklch(var(--dl1) var(--dc1) var(--h)); }
-.dye-dot { background-color: oklch(var(--dl3) var(--dc3) var(--h)); }
+.dye[data-level='1'] { background-color: var(--level-1); color: var(--on-level); }
+.dye[data-level='2'] { background-color: var(--level-2); color: var(--on-level); }
+.dye[data-level='3'] { background-color: var(--level-3); color: var(--on-level-3); }
+.dye[data-level='4'] { background-color: var(--level-4); color: var(--on-level-strong); }
+.dye-tint { background-color: var(--surface-sunk); }
+.dye-dot { background-color: var(--ink); }
+.dye-solid { background-color: var(--surface); color: var(--ink); }

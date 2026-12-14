@@ -29,7 +29,7 @@ export function StepActions({ draft, setDraft, errors }) {
           return (
             <button key={a.i} role="tab" aria-selected={a.i === current} onClick={() => setActive(a.i)}
               className={cn(
-                'pressable flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-[background-color,border-color,color] duration-150',
+                'pressable flex h-9 shrink-0 items-center gap-2 rounded-none border px-3.5 text-sm font-medium transition-[background-color,border-color,color] duration-150',
                 a.i === current ? 'border-kon bg-kon text-on-kon' : 'border-rule bg-surface text-ink hover:border-rule-strong',
                 hasError && a.i !== current && 'border-danger',
               )}>

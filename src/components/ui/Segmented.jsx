@@ -14,7 +14,7 @@ export function Segmented({ label, value, options, onChange, className, size = '
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'pressable rounded-[7px] font-medium transition-[background-color,color,box-shadow] duration-150',
+              'pressable rounded-none font-medium transition-[background-color,color,box-shadow] duration-150',
               size === 'sm' ? 'h-8 px-3 text-sm' : 'h-9 px-3.5 text-[0.9375rem]',
               active ? 'bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-muted hover:text-ink',
             )}
