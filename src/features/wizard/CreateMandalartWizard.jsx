@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
-import { ArrowLeft, X } from 'lucide-react'
+import { ArrowLeft, Check, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/Button'
-import { Mark } from '@/components/Mark'
+import { Button } from '@/shared/ui/Button'
+import { Mark } from '@/shared/ui/Mark'
 import { useActiveMandalart, useCreateMandalart, useToday } from '@/data/hooks'
 import { StepGoal } from './StepGoal'
 import { StepPeriod } from './StepPeriod'
@@ -13,10 +13,10 @@ import { StepActions } from './StepActions'
 import { draftToPayload, emptyDraft, treeToDraft, validateDraft } from './wizardModel'
 
 const STEPS = [
-  { title: 'Apa tujuan utamamu?', Comp: StepGoal, check: (e) => e.goal },
-  { title: 'Berapa lama periodenya?', Comp: StepPeriod, check: (e) => e.period },
-  { title: 'Delapan aspek pendukung', Comp: StepAspects, check: () => null },
-  { title: 'Aksi untuk tiap aspek', Comp: StepActions, check: (e) => e.actions },
+  { name: 'Tujuan', title: 'Apa tujuan utamamu?', Comp: StepGoal, check: (e) => e.goal },
+  { name: 'Periode', title: 'Berapa lama periodenya?', Comp: StepPeriod, check: (e) => e.period },
+  { name: 'Aspek', title: 'Delapan aspek pendukung', Comp: StepAspects, check: () => null },
+  { name: 'Aksi', title: 'Aksi untuk tiap aspek', Comp: StepActions, check: (e) => e.actions },
 ]
 
 export default function CreateMandalartWizard() {
@@ -29,7 +29,7 @@ export default function CreateMandalartWizard() {
   const [step, setStep] = useState(0)
   const [showErrors, setShowErrors] = useState(false)
 
-  if (active.data) return <Navigate to="/" replace />
+  if (active.data) return <Navigate to="/catat" replace />
 
   const errors = validateDraft(draft)
   const { title, Comp, check } = STEPS[step]
@@ -43,7 +43,7 @@ export default function CreateMandalartWizard() {
     try {
       await create.mutateAsync({ draft: draftToPayload(draft), today })
       toast.success('Mandalart siap. Selamat memulai!')
-      navigate('/', { replace: true })
+      navigate('/grid', { replace: true })
     } catch (e) {
       console.error(e)
       toast.error('Gagal menyimpan Mandalart. Cek koneksi lalu coba lagi.')
@@ -52,43 +52,61 @@ export default function CreateMandalartWizard() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-rule pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex h-14 max-w-2xl items-center gap-3 px-4">
-          <Mark size={22} />
-          <span className="display text-[1.0625rem]">Mandalart baru</span>
-          <span className="label ml-auto text-muted" aria-live="polite">Langkah {step + 1} dari {STEPS.length}</span>
+      <header className="border-b border-rule bg-surface pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-16 max-w-[70rem] items-center gap-2.5 px-4 md:px-8">
+          <Mark size={24} />
+          <span className="text-[1.1875rem] font-bold tracking-[-0.02em]">Mandalart</span>
+          <span className="label ml-auto text-muted md:hidden" aria-live="polite">Langkah {step + 1} dari {STEPS.length}</span>
           {state?.copyFrom && (
-            <button onClick={() => navigate(-1)} aria-label="Batal" className="pressable grid size-10 place-items-center rounded-none text-muted hover:bg-sunk"><X className="size-5" aria-hidden /></button>
+            <button onClick={() => navigate(-1)} aria-label="Batal" className="pressable grid size-10 place-items-center rounded-[var(--radius-control)] text-muted hover:bg-sunk md:ml-auto"><X className="size-5" aria-hidden /></button>
           )}
-        </div>
-        <div className="mx-auto flex max-w-2xl gap-1 px-4 pb-3" aria-hidden>
-          {STEPS.map((s, i) => (
-            <span key={s.title} className={`h-[3px] flex-1 transition-[background-color] duration-300 ${i < step ? 'bg-ink' : i === step ? 'bg-shu' : 'bg-rule'}`} />
-          ))}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-32 pt-8">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
-            <p className="numeral mb-3 text-[1rem] text-shu">{String(step + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}</p>
-            <h1 className="display mb-8 text-[2.25rem] text-balance md:text-[3rem]">{title}</h1>
-            <Comp draft={draft} setDraft={setDraft}
-              error={showErrors ? (step === 0 ? errors.goal : errors.period) : undefined}
-              errors={showErrors ? errors.actions : undefined} />
-          </motion.div>
-        </AnimatePresence>
-      </main>
+      <div className="mx-auto flex w-full max-w-[70rem] flex-1 flex-col gap-8 px-4 pb-32 pt-8 md:flex-row md:gap-12 md:px-8">
+        <aside className="md:w-56 md:shrink-0">
+          <p className="label text-muted">Mandalart baru</p>
+          <ol className="mt-4 flex gap-2 md:flex-col md:gap-4" aria-label="Langkah">
+            {STEPS.map((s, i) => (
+              <li key={s.name} aria-current={i === step ? 'step' : undefined}
+                className={`flex flex-1 items-center gap-2.5 md:flex-none ${i <= step ? 'text-ink' : 'text-muted'} ${i === step ? 'font-bold' : 'font-medium'}`}>
+                <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold transition-[background-color] duration-300 ${i < step ? 'bg-done text-white' : i === step ? 'bg-kon text-white' : 'bg-sunk text-muted'}`}>
+                  {i < step ? <Check className="size-4" strokeWidth={3} aria-hidden /> : i + 1}
+                </span>
+                <span className="hidden text-sm sm:inline md:text-[0.9375rem]">{s.name}</span>
+              </li>
+            ))}
+          </ol>
+          {draft.goal.trim() && step > 0 && (
+            <div className="card mt-6 hidden p-4 text-sm md:block">
+              <p className="label text-muted">Tujuan</p>
+              <p className="mt-1 font-semibold">{draft.goal}</p>
+            </div>
+          )}
+        </aside>
 
-      <footer className="fixed inset-x-0 bottom-0 border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
-        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 py-3">
+        <main className="min-w-0 flex-1">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}>
+              <p className="label text-muted">Langkah {step + 1} dari {STEPS.length}</p>
+              <h1 className="display mb-6 mt-1.5 text-[2.25rem] text-balance md:text-[2.5rem]">{title}</h1>
+              <Comp draft={draft} setDraft={setDraft}
+                error={showErrors ? (step === 0 ? errors.goal : errors.period) : undefined}
+                errors={showErrors ? errors.actions : undefined} />
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+
+      <footer className="fixed inset-x-0 bottom-0 border-t border-rule bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[70rem] items-center gap-2 px-4 py-3 md:px-8">
           {step > 0 && (
-            <Button variant="ghost" onClick={() => { setShowErrors(false); setStep(step - 1) }}>
+            <Button variant="quiet" onClick={() => { setShowErrors(false); setStep(step - 1) }}>
               <ArrowLeft className="size-4" aria-hidden />Kembali
             </Button>
           )}
-          <Button className="ml-auto min-w-32" onClick={next} loading={create.isPending}>
+          <Button className="ml-auto min-w-36" onClick={next} loading={create.isPending}>
             {last ? 'Mulai Mandalart' : 'Lanjut'}
           </Button>
         </div>

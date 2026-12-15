@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/Button'
-import { Dialog } from '@/components/ui/Dialog'
+import { Button } from '@/shared/ui/Button'
+import { Dialog } from '@/shared/ui/Dialog'
 import { useArchiveMandalart } from '@/data/hooks'
-import { cn } from '@/lib/cn'
+import { cn } from '@/shared/lib/cn'
 
 /** Archive the active mandalart, then open the wizard (copying the structure or empty). */
 export function ArchiveDialog({ tree, early, onClose }) {

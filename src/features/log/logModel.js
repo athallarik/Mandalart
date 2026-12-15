@@ -3,10 +3,13 @@ import { isAchieved } from '@/domain/achievement'
 
 export const EDIT_WINDOW = 7
 
-/** Today plus the previous 6 days, newest first. */
-export const editableDates = (today) => Array.from({ length: EDIT_WINDOW }, (_, i) => addDays(today, -i))
+/** Today plus the previous 6 days, newest first, never before the period start. */
+export const editableDates = (today, periodStart = null) => Array.from({ length: EDIT_WINDOW }, (_, i) => addDays(today, -i))
+  .filter((d) => !periodStart || d >= periodStart)
 
-export const isEditable = (date, today) => date <= today && date >= addDays(today, -(EDIT_WINDOW - 1))
+export const isEditable = (date, today, periodStart = null) => date <= today
+  && date >= addDays(today, -(EDIT_WINDOW - 1))
+  && (!periodStart || date >= periodStart)
 
 /** Aspects with the actions to log on `date`. */
 export function rowsForDate(tree, date) {

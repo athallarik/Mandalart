@@ -4,7 +4,7 @@ Web untuk melacak perkembangan diri dengan metode **Mandalart**: 1 tujuan, 8 asp
 
 - Desain & keputusan: `docs/superpowers/specs/2026-12-14-mandalart-design.md`
 - Rencana pengerjaan: `docs/superpowers/plans/2026-12-14-mandalart.md`
-- Arah visual: `DESIGN.md` · konteks produk: `PRODUCT.md`
+- Arah visual: `docs/DESIGN.md` · konteks produk: `docs/PRODUCT.md`
 
 Stack: Vite + React 19, Supabase (Postgres + Auth + RLS), Tailwind CSS v4, TanStack Query, Motion, Recharts, PWA.
 
@@ -79,11 +79,24 @@ Arsitekturnya sudah multi-user. Yang perlu ditambah saat membuka pendaftaran:
 ## Struktur folder
 
 ```
-src/domain/      aturan inti (tercapai, konsistensi, streak, naik/turun target, ringkasan) — fungsi murni + test
-src/data/        akses Supabase, mapper, hooks TanStack Query
-src/features/    layar: auth, wizard, grid, log, action, archive, settings
-src/components/  shell, primitive UI
-src/design/      token warna (terang & gelap)
-src/dev/         harness visual khusus dev (harness.html), tidak ikut build
-supabase/        migrasi SQL + test-nya
+src/
+  main.jsx          titik masuk
+  app/              App, daftar route, AppShell (header + tab bar HP)
+  shared/
+    ui/             komponen dasar: Button, Field, Dialog, NumberStepper, Page, Section, Mark, ...
+    lib/            supabase, session, format, cn, queryClient
+    styles/         tokens.css (palet Kalender Terakota) + global.css
+  domain/           aturan inti (tercapai, konsistensi, streak, naik/turun target, ringkasan): fungsi murni + test
+  data/             akses Supabase, mapper, hooks TanStack Query
+  features/         satu folder per layar/fitur
+    auth/  grid/  log/  action/  archive/  settings/  wizard/
+    mascot/         Tunas: maskot afirmasi (momen, kalimat acak, mode Aktif/Kalem/Mati)
+  dev/              harness visual khusus dev (src/dev/app-harness.html), tidak ikut build
+  test/             setup Vitest
+supabase/           migrasi SQL + test-nya
+docs/               DESIGN.md, PRODUCT.md, spec & plan
+scripts/            screenshot harness + cek RLS (khusus dev)
 ```
+
+Harness dev: jalankan `npm run dev`, lalu buka `/src/dev/app-harness.html?path=/catat`.
+Tambah `&tunas=sheet` (atau `action`, `aspect`, `streak`, `target-up`, `comeback`) untuk melihat Tunas, `&anon=1` untuk halaman Masuk, dan `&short=1` untuk periode pendek (peta dengan kotak besar).

@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
 import { MailCheck } from 'lucide-react'
-import supabase from '@/lib/supabase'
-import { useSession } from '@/lib/session'
-import { Button } from '@/components/ui/Button'
-import { Field, TextInput } from '@/components/ui/Field'
-import { Mark } from '@/components/Mark'
+import supabase from '@/shared/lib/supabase'
+import { useSession } from '@/shared/lib/session'
+import { Button } from '@/shared/ui/Button'
+import { Field, TextInput } from '@/shared/ui/Field'
+import { Mark } from '@/shared/ui/Mark'
 import { InviteOnlyNotice } from './InviteOnlyNotice'
-import { Segmented } from '@/components/ui/Segmented'
+import { Segmented } from '@/shared/ui/Segmented'
 import { describeLoginError } from './loginErrors'
 
 function GoogleIcon() {
@@ -62,53 +62,84 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center px-5 py-10">
-      <div className="w-full max-w-sm">
-        <div className="flex items-center gap-3">
-          <Mark size={36} />
-          <span className="display text-[1.5rem]">Mandalart</span>
-        </div>
-        <h1 className="display mt-10 text-[2.5rem] text-balance">Satu tujuan, delapan arah, enam puluh empat langkah.</h1>
-        <p className="mt-3 text-muted">Masuk untuk mencatat progres hari ini.</p>
+    <main className="flex min-h-dvh flex-col lg:flex-row">
+      <Intro />
+      <section className="flex flex-1 items-center justify-center px-5 py-10 lg:px-8" aria-label="Masuk">
+        <div className="card w-full max-w-[26.25rem] p-6 md:p-8">
+          <h2 className="text-[1.75rem] font-bold tracking-[-0.02em]">Masuk</h2>
+          <p className="mt-1 text-muted">Lanjutkan lembar hari ini.</p>
 
-        {status.kind === 'sent' ? (
-          <div className="mt-8 flex gap-3 rounded-[var(--radius-panel)] border border-rule bg-surface p-4" role="status">
-            <MailCheck className="mt-0.5 size-5 shrink-0 text-kon" strokeWidth={1.75} aria-hidden />
-            <div>
-              <p className="font-medium">Cek email kamu</p>
-              <p className="mt-1 text-sm text-muted">Tautan masuk sudah dikirim ke <span className="text-ink">{email}</span>. Buka dari perangkat ini.</p>
-              <button className="mt-3 text-sm font-medium text-kon underline underline-offset-4" onClick={() => setStatus({ kind: 'idle' })}>Pakai email lain</button>
+          {status.kind === 'sent' ? (
+            <div className="mt-6 flex gap-3 rounded-[var(--radius-control)] bg-done-tint p-4" role="status">
+              <MailCheck className="mt-0.5 size-5 shrink-0 text-done" strokeWidth={1.75} aria-hidden />
+              <div>
+                <p className="font-semibold">Cek email kamu</p>
+                <p className="mt-1 text-sm text-muted">Tautan masuk sudah dikirim ke <span className="text-ink">{email}</span>. Buka dari perangkat ini.</p>
+                <button className="mt-3 text-sm font-semibold text-kon underline underline-offset-4" onClick={() => setStatus({ kind: 'idle' })}>Pakai email lain</button>
+              </div>
             </div>
-          </div>
-        ) : (
-          <form onSubmit={sendLink} className="mt-8 flex flex-col gap-4" noValidate>
-            <Segmented label="Cara masuk" value={mode} className="w-full [&>button]:flex-1"
-              onChange={(m) => { setMode(m); setStatus({ kind: 'idle' }) }}
-              options={[{ value: 'password', label: 'Password' }, { value: 'link', label: 'Tautan email' }]} />
-            <Field label="Email" error={status.kind === 'error' ? status.message : undefined}>
-              {({ id, describedBy, invalid }) => (
-                <TextInput id={id} type="email" autoComplete="email" inputMode="email" placeholder="nama@email.com"
-                  value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={describedBy} aria-invalid={invalid} />
-              )}
-            </Field>
-            {mode === 'password' && (
-              <Field label="Password">
-                {({ id }) => (
-                  <TextInput id={id} type="password" autoComplete="current-password" value={password}
-                    onChange={(e) => setPassword(e.target.value)} />
+          ) : (
+            <form onSubmit={sendLink} className="mt-6 flex flex-col gap-[1.125rem]" noValidate>
+              <Segmented label="Cara masuk" value={mode} className="grid w-full grid-cols-2"
+                onChange={(m) => { setMode(m); setStatus({ kind: 'idle' }) }}
+                options={[{ value: 'password', label: 'Password' }, { value: 'link', label: 'Tautan email' }]} />
+              <Field label="Email" error={status.kind === 'error' ? status.message : undefined}>
+                {({ id, describedBy, invalid }) => (
+                  <TextInput id={id} type="email" autoComplete="email" inputMode="email" placeholder="nama@email.com"
+                    value={email} onChange={(e) => setEmail(e.target.value)} aria-describedby={describedBy} aria-invalid={invalid} />
                 )}
               </Field>
-            )}
-            {status.kind === 'invite-only' && <InviteOnlyNotice email={email} />}
-            <Button type="submit" size="lg" loading={status.kind === 'sending'}>{mode === 'password' ? 'Masuk' : 'Kirim tautan masuk'}</Button>
-            {mode === 'password' && <p className="-mt-1 text-sm text-muted">Lupa password? Pakai tautan email, atau minta pemilik mengaturnya ulang.</p>}
-            <div className="flex items-center gap-3 text-sm text-muted" aria-hidden>
-              <span className="h-px flex-1 bg-rule" />atau<span className="h-px flex-1 bg-rule" />
-            </div>
-            <Button type="button" variant="secondary" size="lg" onClick={google}><GoogleIcon />Masuk dengan Google</Button>
-          </form>
-        )}
-      </div>
+              {mode === 'password' && (
+                <Field label="Password">
+                  {({ id }) => (
+                    <TextInput id={id} type="password" autoComplete="current-password" value={password}
+                      onChange={(e) => setPassword(e.target.value)} />
+                  )}
+                </Field>
+              )}
+              {status.kind === 'invite-only' && <InviteOnlyNotice email={email} />}
+              <Button type="submit" size="lg" loading={status.kind === 'sending'}>{mode === 'password' ? 'Masuk' : 'Kirim tautan masuk'}</Button>
+              <div className="flex items-center gap-3 text-[0.8125rem] text-muted" aria-hidden>
+                <span className="h-px flex-1 bg-rule" />atau<span className="h-px flex-1 bg-rule" />
+              </div>
+              <Button type="button" variant="secondary" size="lg" onClick={google}><GoogleIcon />Masuk dengan Google</Button>
+              <p className="text-[0.8125rem] text-muted">
+                {mode === 'password' ? 'Lupa password? Pakai tautan email. ' : ''}Web ini masih tertutup. Belum punya akses? Minta undangan ke pemilik.
+              </p>
+            </form>
+          )}
+        </div>
+      </section>
     </main>
+  )
+}
+
+const monthYear = new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' })
+const weekdayName = new Intl.DateTimeFormat('id-ID', { weekday: 'long' })
+
+/** Terracotta panel with a wall-calendar sheet showing today. */
+function Intro() {
+  const now = new Date()
+  return (
+    <section className="flex flex-col justify-between gap-10 bg-kon px-6 py-8 text-[#fff6ee] lg:min-h-dvh lg:flex-[1_1_50%] lg:px-16 lg:py-14" aria-label="Pengantar">
+      <div className="flex items-center gap-2.5">
+        <span className="flex rounded-md bg-[#fff6ee] p-[3px]"><Mark size={24} /></span>
+        <span className="text-[1.25rem] font-bold">Mandalart</span>
+      </div>
+      <div className="hidden w-full max-w-[23.75rem] overflow-hidden rounded-[var(--radius-panel)] bg-surface text-ink shadow-[0_24px_48px_-24px_rgb(0_0_0/0.45)] lg:block" aria-hidden>
+        <div className="flex h-10 items-center justify-between bg-ink px-[1.125rem] text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-[#fff6ee]">
+          {monthYear.format(now)}
+          <span className="flex gap-3.5"><span className="size-2.5 rounded-full bg-kon" /><span className="size-2.5 rounded-full bg-kon" /></span>
+        </div>
+        <div className="px-6 pb-5 pt-4">
+          <p className="label capitalize text-muted">{weekdayName.format(now)}</p>
+          <p className="numeral text-[9.375rem]">{now.getDate()}</p>
+        </div>
+      </div>
+      <div>
+        <h1 className="max-w-[32.5rem] text-[2.25rem] font-bold leading-[1.05] tracking-[-0.02em] text-balance lg:text-[2.875rem]">Satu tujuan, delapan arah, enam puluh empat langkah.</h1>
+        <p className="mt-3.5 max-w-[28.75rem] text-[1.0625rem] opacity-85">Isi satu lembar tiap hari. Lihat dirimu tumbuh pelan-pelan.</p>
+      </div>
+    </section>
   )
 }

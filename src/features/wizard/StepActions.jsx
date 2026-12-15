@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { cn } from '@/lib/cn'
+import { cn } from '@/shared/lib/cn'
 import { ActionEditor } from './ActionEditor'
 
 export function StepActions({ draft, setDraft, errors }) {
@@ -29,7 +29,7 @@ export function StepActions({ draft, setDraft, errors }) {
           return (
             <button key={a.i} role="tab" aria-selected={a.i === current} onClick={() => setActive(a.i)}
               className={cn(
-                'pressable flex h-9 shrink-0 items-center gap-2 rounded-none border px-3.5 text-sm font-medium transition-[background-color,border-color,color] duration-150',
+                'pressable flex h-10 shrink-0 items-center gap-2 rounded-[var(--radius-control)] border px-3.5 text-sm font-medium transition-[background-color,border-color,color] duration-150',
                 a.i === current ? 'border-kon bg-kon text-on-kon' : 'border-rule bg-surface text-ink hover:border-rule-strong',
                 hasError && a.i !== current && 'border-danger',
               )}>
@@ -41,14 +41,14 @@ export function StepActions({ draft, setDraft, errors }) {
       </div>
       <ul className="flex flex-col gap-3" role="tabpanel">
         {actions.map((a, j) => a && (
-          <li key={j} className="rounded-[var(--radius-panel)] border border-rule bg-surface p-4">
+          <li key={j} className="card p-4">
             <ActionEditor value={a} error={errors?.[`${current}:${j}`]} onChange={(v) => setAction(j, v)} onRemove={() => setAction(j, null)} />
           </li>
         ))}
       </ul>
       {nextFree !== -1 && (
         <button type="button" onClick={() => setAction(nextFree, { title: '', type: 'numeric', unit: 'menit', target: null })}
-          className="pressable flex h-12 items-center justify-center gap-2 rounded-[var(--radius-panel)] border border-dashed border-rule-strong text-[0.9375rem] font-medium text-muted transition-[border-color,color] duration-150 hover:border-kon hover:text-kon">
+          className="pressable flex h-12 items-center justify-center gap-2 rounded-[var(--radius-panel)] border-[1.5px] border-dashed border-rule-strong text-[0.9375rem] font-medium text-muted transition-[border-color,color] duration-150 hover:border-kon hover:text-kon">
           <Plus className="size-4" aria-hidden /> Tambah aksi untuk {draft.aspects[current].title}
         </button>
       )}

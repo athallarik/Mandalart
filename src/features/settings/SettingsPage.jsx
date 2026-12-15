@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react'
 import { LogOut, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import supabase from '@/lib/supabase'
-import { Page } from '@/components/Page'
-import { Section } from '@/components/Section'
-import { Button } from '@/components/ui/Button'
-import { Dialog } from '@/components/ui/Dialog'
-import { Field, TextInput, inputClass } from '@/components/ui/Field'
-import { Skeleton } from '@/components/ui/Skeleton'
+import supabase from '@/shared/lib/supabase'
+import { Page } from '@/shared/ui/Page'
+import { Section } from '@/shared/ui/Section'
+import { Button } from '@/shared/ui/Button'
+import { Dialog } from '@/shared/ui/Dialog'
+import { Field, TextInput, inputClass } from '@/shared/ui/Field'
+import { Skeleton } from '@/shared/ui/Skeleton'
 import { useDeleteAccount, useProfile, useUpdateProfile } from '@/data/hooks'
+import { Segmented } from '@/shared/ui/Segmented'
+import { Tunas } from '@/features/mascot/Tunas'
+import { useMascot } from '@/features/mascot/mascotContext'
 
 const ID_ZONES = ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura']
 const ZONE_LABEL = { 'Asia/Jakarta': 'WIB — Asia/Jakarta', 'Asia/Makassar': 'WITA — Asia/Makassar', 'Asia/Jayapura': 'WIT — Asia/Jayapura' }
@@ -38,7 +41,7 @@ function ProfileForm({ profile }) {
   return (
     <Section title="Profil" as="div">
     <form onSubmit={save} className="flex flex-col gap-5">
-      <p className="text-sm text-muted">Masuk sebagai <span className="font-semibold text-ink">{profile.email}</span></p>
+      <p className="-mt-1 text-sm text-muted">Masuk sebagai <span className="font-semibold text-ink">{profile.email}</span></p>
       <Field label="Nama">
         {({ id }) => <TextInput id={id} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />}
       </Field>
@@ -67,7 +70,11 @@ function DangerZone() {
   }
 
   return (
-    <Section title="Sesi & data">
+    <Section className="flex flex-wrap items-center gap-3">
+      <div className="min-w-60 flex-1">
+        <h2 className="text-[1.0625rem] font-bold">Sesi & data</h2>
+        <p className="mt-1 text-sm text-muted">Keluar dari perangkat ini, atau hapus semua datamu.</p>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => supabase.auth.signOut()}><LogOut className="size-4" strokeWidth={1.75} aria-hidden />Keluar</Button>
         <Button variant="danger" onClick={() => setOpen(true)}><Trash2 className="size-4" strokeWidth={1.75} aria-hidden />Hapus akun</Button>
@@ -90,12 +97,35 @@ function DangerZone() {
   )
 }
 
+const MASCOT_HINT = {
+  on: 'Tunas muncul dan bergerak saat kamu mencapai sesuatu.',
+  calm: 'Tunas tetap muncul, tapi tanpa animasi.',
+  off: 'Tunas tidak muncul.',
+}
+
+function MascotSetting() {
+  const { mode, setMode } = useMascot()
+  return (
+    <Section title="Maskot" className={mode === 'calm' ? 'tunas-still' : undefined}>
+      <div className="flex flex-wrap items-center gap-4">
+        <Tunas size={56} leaves={3} face={mode === 'off' ? 'smile' : 'happy'} className={mode === 'off' ? 'opacity-40 grayscale' : ''} />
+        <div className="flex min-w-56 flex-1 flex-col gap-2">
+          <Segmented label="Mode Tunas" value={mode} onChange={setMode} className="self-start"
+            options={[{ value: 'on', label: 'Aktif' }, { value: 'calm', label: 'Kalem' }, { value: 'off', label: 'Mati' }]} />
+          <p className="text-[0.8125rem] text-muted">{MASCOT_HINT[mode]} Disimpan di perangkat ini.</p>
+        </div>
+      </div>
+    </Section>
+  )
+}
+
 export default function SettingsPage() {
   const { data: profile, isLoading } = useProfile()
   return (
-    <Page title="Akun" subtitle="Pengaturan" width="max-w-xl">
-      <div className="flex flex-col gap-10">
+    <Page title="Akun" subtitle="Pengaturan" width="max-w-3xl">
+      <div className="flex flex-col gap-5">
         {isLoading || !profile ? <Skeleton className="h-72" /> : <ProfileForm key={profile.id + profile.timezone} profile={profile} />}
+        <MascotSetting />
         <DangerZone />
       </div>
     </Page>

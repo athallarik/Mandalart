@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, expect, test, vi } from 'vitest'
 
 const state = { session: null, loading: false }
-vi.mock('@/lib/session', () => ({ useSession: () => state }))
+vi.mock('@/shared/lib/session', () => ({ useSession: () => state }))
 const { RequireAuth } = await import('./RequireAuth')
 
 function renderAt(path) {

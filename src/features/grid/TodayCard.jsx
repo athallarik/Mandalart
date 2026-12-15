@@ -1,12 +1,9 @@
 import { Link } from 'react-router'
 import { ArrowRight } from 'lucide-react'
 import { motion } from 'motion/react'
-import { cn } from '@/lib/cn'
-import { Hanko } from './Hanko'
+import { cn } from '@/shared/lib/cn'
 
-const pad = (n) => String(n).padStart(2, '0')
-
-/** Today's tally set like a poster headline: big numerals, one square per action, the daily CTA in red. */
+/** Today's tally: big date-style numerals, one pill per action, the daily CTA. */
 export function TodayCard({ model, streak, today, readOnly }) {
   const segments = model.aspects.flatMap((a) => a.actions
     .filter((c) => c.action && !(c.action.type === 'milestone' && c.action.completedOn && c.action.completedOn !== today))
@@ -14,32 +11,32 @@ export function TodayCard({ model, streak, today, readOnly }) {
   const done = segments.filter((s) => s.done).length
   const total = segments.length
   const all = total > 0 && done === total
+  const left = total - done
 
   return (
-    <section aria-label="Progres hari ini" className="border-t-2 border-ink pt-3">
+    <section aria-label="Progres hari ini" className="card p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="label text-muted">Tercapai hari ini</p>
-          <p className="mt-2 flex items-baseline">
-            <span className={cn('numeral text-[4rem] md:text-[4.5rem]', all && 'text-shu')}>{pad(done)}</span>
-            <span className="numeral text-[1.75rem] text-muted">/{pad(total)}</span>
+          <p className="label text-muted">Hari ini</p>
+          <p className="mt-2 flex items-baseline gap-1">
+            <span className={cn('numeral text-[4.5rem]', all ? 'text-done' : 'text-kon')}>{done}</span>
+            <span className="numeral text-[1.875rem] text-muted">/ {total}</span>
           </p>
+          <p className="mt-1 text-sm text-muted">{all ? 'semua tercapai. Besok lanjut lagi.' : `aksi tercapai · ${left} lagi`}</p>
         </div>
         <div className="text-right">
           <p className="label text-muted">Beruntun</p>
-          <p className="mt-2 flex items-baseline justify-end gap-1">
-            <span className={cn('numeral text-[2rem]', streak > 0 && 'text-shu')}>{pad(streak)}</span>
-            <span className="label text-muted">hari</span>
-          </p>
+          <p className="numeral mt-2 text-[2.5rem] text-done">{streak}</p>
+          <p className="text-[0.8125rem] text-muted">hari</p>
         </div>
       </div>
 
       {total > 0 ? (
-        <ol className="mt-4 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${Math.min(total, 32)}, minmax(0, 1fr))` }} aria-hidden>
+        <ol className="mt-5 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${Math.min(total, 32)}, minmax(0, 1fr))` }} aria-hidden>
           {segments.map((s, i) => (
-            <li key={s.id} className="relative h-3 overflow-hidden bg-rule">
-              <motion.span className={cn('absolute inset-0 origin-bottom', all ? 'bg-shu' : 'bg-ink')}
-                initial={false} animate={{ scaleY: s.done ? 1 : 0 }}
+            <li key={s.id} className="relative h-2.5 overflow-hidden rounded-full bg-rule">
+              <motion.span className="absolute inset-0 origin-left rounded-full bg-done"
+                initial={false} animate={{ scaleX: s.done ? 1 : 0 }}
                 transition={{ type: 'spring', duration: 0.4, bounce: 0.1, delay: s.done ? i * 0.012 : 0 }} />
             </li>
           ))}
@@ -48,15 +45,11 @@ export function TodayCard({ model, streak, today, readOnly }) {
         <p className="mt-3 text-sm text-muted">Belum ada aksi. Ketuk kotak kosong di grid untuk menambah.</p>
       )}
 
-      {all ? (
-        <p className="mt-4 flex items-center gap-2.5 border-y border-rule py-3 text-sm">
-          <Hanko size={16} /><span className="font-bold">Semua tercapai hari ini.</span><span className="text-muted">Besok lanjut lagi.</span>
-        </p>
-      ) : !readOnly && total > 0 && (
+      {!all && !readOnly && total > 0 && (
         <Link to="/catat"
-          className="pressable mt-4 flex h-13 items-center justify-between bg-shu px-4 text-on-shu transition-[background-color,transform] duration-150 hover:bg-shu-hover">
-          <span className="label text-[0.8125rem]">Catat hari ini</span>
-          <ArrowRight className="size-5" strokeWidth={2} aria-hidden />
+          className="pressable mt-5 flex h-12 items-center justify-between rounded-[var(--radius-control)] bg-kon px-4 font-bold text-on-kon transition-[background-color,transform] duration-150 hover:bg-kon-hover">
+          Catat hari ini
+          <ArrowRight className="size-5" strokeWidth={2.2} aria-hidden />
         </Link>
       )}
     </section>

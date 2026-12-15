@@ -1,13 +1,13 @@
 import { Plus } from 'lucide-react'
-import { RING } from './layout'
 import { ActionCell, AspectCell, EmptyActionCell, EmptyAspectCell, GoalCell } from './cells'
+import { RING, blockClass } from './layout'
 
 /**
  * Full 9x9 grid (tablet/desktop). Handlers: onAction(cell), onAspect(aspect), onAddAction(aspect, slot), onAddAspect(slot).
  */
 export function MandalartGrid({ model, onAction, onAspect, onAddAction, onAddAspect, readOnly }) {
   return (
-    <div className="grid grid-cols-3 gap-1.5 lg:gap-2.5" role="group" aria-label="Grid Mandalart">
+    <div className="grid grid-cols-3 gap-2 lg:gap-2.5" role="group" aria-label="Grid Mandalart">
       {RING.map((slot, block) =>
         slot === -1
           ? <CoreBlock key="core" model={model} onAspect={onAspect} onAddAspect={onAddAspect} readOnly={readOnly} block={block} />
@@ -22,10 +22,8 @@ function Block({ children, label, empty, core }) {
   return (
     <div role="group" aria-label={label}
       className={empty
-        ? 'grid aspect-square place-items-center border border-rule'
-        : core
-          ? 'grid grid-cols-3 gap-px border-2 border-ink bg-ink'
-          : 'grid grid-cols-3 gap-px border border-rule bg-rule'}>
+        ? 'grid aspect-square place-items-center rounded-[var(--radius-panel)] border-[1.5px] border-dashed border-rule-strong'
+        : blockClass(core ? 'core' : 'aspect')}>
       {children}
     </div>
   )
@@ -38,7 +36,7 @@ function CoreBlock({ model, onAspect, onAddAspect, readOnly, block }) {
         const i = block * 9 + k
         if (slot === -1) return <GoalCell key="g" title={model.goal.title} i={i} />
         const a = model.aspects[slot]
-        if (!a.title) return readOnly ? <div key={slot} className="aspect-square bg-[var(--cell-empty)]" /> : <EmptyAspectCell key={slot} i={i} onClick={() => onAddAspect(slot)} />
+        if (!a.title) return readOnly ? <div key={slot} className="aspect-square rounded-[var(--radius-cell)] bg-[var(--cell-empty)]" /> : <EmptyAspectCell key={slot} i={i} onClick={() => onAddAspect(slot)} />
         return <AspectCell key={slot} title={a.title} pct={a.pct} hue={slot} i={i} onClick={() => onAspect(a)} />
       })}
     </Block>
@@ -53,7 +51,7 @@ function AspectBlock({ aspect, onAction, onAspect, onAddAction, onAddAspect, rea
           <button type="button" onClick={() => onAddAspect(aspect.slot)}
             className="pressable flex flex-col items-center gap-2 px-4 py-3 text-muted transition-[color] duration-150 hover:text-ink">
             <span className="numeral text-[2.75rem] text-rule-strong">{String(aspect.slot + 1).padStart(2, '0')}</span>
-            <span className="label flex items-center gap-1"><Plus className="size-3" aria-hidden />Tambah aspek</span>
+            <span className="flex items-center gap-1 text-sm font-semibold"><Plus className="size-3.5" aria-hidden />Tambah aspek</span>
           </button>
         )}
       </Block>

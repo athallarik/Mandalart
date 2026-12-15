@@ -1,5 +1,5 @@
-import { formatDate, formatNumber } from '@/lib/format'
-import { Section } from '@/components/Section'
+import { formatDate, formatNumber } from '@/shared/lib/format'
+import { Section } from '@/shared/ui/Section'
 
 const pct = (v) => `${Math.round(v * 100)}%`
 
@@ -8,7 +8,7 @@ export function PeriodSummary({ tree, summary, heading = 'Ringkasan periode' }) 
   const { bestAspect, worstAspect, topGrowth, daysLogged, longestStreak } = summary
   const end = tree.archivedOn && tree.archivedOn < tree.periodEnd ? tree.archivedOn : tree.periodEnd
   return (
-    <Section title={heading} aside={<span className="label text-muted">{formatDate(tree.periodStart)} – {formatDate(end)}</span>}>
+    <Section title={heading} aside={<span className="text-xs font-semibold text-muted">{formatDate(tree.periodStart)} – {formatDate(end)}</span>}>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-6">
         <Item label="Hari mencatat" value={daysLogged} unit="hari" />
         <Item label="Beruntun terpanjang" value={longestStreak} unit="hari" />
@@ -18,13 +18,13 @@ export function PeriodSummary({ tree, summary, heading = 'Ringkasan periode' }) 
       {topGrowth.length > 0 && (
         <div className="mt-8">
           <h3 className="label text-muted">Target yang paling naik</h3>
-          <ul className="mt-2 divide-y divide-rule border-y border-rule">
+          <ul className="mt-2 divide-y divide-rule border-t border-rule">
             {topGrowth.map(({ action, pct: p }) => (
               <li key={action.id} className="flex items-baseline justify-between gap-3 py-3">
                 <span className="min-w-0 truncate font-semibold">{action.title}</span>
                 <span className="shrink-0 text-sm text-muted tabular">
                   {formatNumber(action.targetHistory[0].target)} → <span className="text-ink">{formatNumber(action.currentTarget)}</span> {action.unit}
-                  <span className="numeral ml-2 text-[1rem] text-shu">+{Math.round(p * 100)}%</span>
+                  <span className="numeral ml-2 text-[1rem] text-done">+{Math.round(p * 100)}%</span>
                 </span>
               </li>
             ))}
@@ -37,7 +37,7 @@ export function PeriodSummary({ tree, summary, heading = 'Ringkasan periode' }) 
 
 function Item({ label, value, unit, text, note }) {
   return (
-    <div className="border-t border-rule pt-2">
+    <div className="rounded-[var(--radius-control)] bg-paper p-3">
       <dt className="label text-muted">{label}</dt>
       {text
         ? <dd className="mt-2 text-lg font-bold leading-tight">{text}</dd>

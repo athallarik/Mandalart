@@ -1,4 +1,4 @@
-import supabase from '@/lib/supabase'
+import supabase from '@/shared/lib/supabase'
 
 export async function fetchProfile() {
   const { data: { user } } = await supabase.auth.getUser()

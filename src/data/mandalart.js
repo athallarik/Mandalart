@@ -1,4 +1,4 @@
-import supabase from '@/lib/supabase'
+import supabase from '@/shared/lib/supabase'
 import { toMandalartTree } from './mappers'
 
 const TREE = '*, aspects(*, actions(*, target_history(target, effective_from)))'

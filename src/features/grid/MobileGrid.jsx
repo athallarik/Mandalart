@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { RING } from './layout'
 import { ActionCell, AspectCell, EmptyActionCell, EmptyAspectCell, GoalCell } from './cells'
+import { RING, blockClass } from './layout'
 
 const spring = { type: 'spring', duration: 0.38, bounce: 0.12 }
 
@@ -20,12 +20,12 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
 
   if (zoomed == null) {
     return (
-      <motion.div key="core" className="grid grid-cols-3 gap-px border-2 border-ink bg-ink" role="group" aria-label="Tujuan dan aspek"
+      <motion.div key="core" className={blockClass('core')} role="group" aria-label="Tujuan dan aspek"
         initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.2 }}>
         {RING.map((slot, k) => {
           if (slot === -1) return <GoalCell key="g" title={model.goal.title} compact i={k} />
           const a = model.aspects[slot]
-          if (!a.title) return readOnly ? <div key={slot} className="aspect-square bg-[var(--cell-empty)]" /> : <EmptyAspectCell key={slot} i={k} onClick={() => onAddAspect(slot)} />
+          if (!a.title) return readOnly ? <div key={slot} className="aspect-square rounded-[var(--radius-cell)] bg-[var(--cell-empty)]" /> : <EmptyAspectCell key={slot} i={k} onClick={() => onAddAspect(slot)} />
           return (
             <motion.div key={slot} layoutId={reduce ? undefined : `aspect-${slot}`} transition={spring}>
               <AspectCell title={a.title} pct={a.pct} hue={slot} count={a.actions.filter((c) => c.action).length} size="lg" i={k} onClick={() => setZoomed(slot)} />
@@ -46,15 +46,15 @@ export function MobileGrid({ model, zoomed, setZoomed, onAction, onAddAction, on
         <span className="label ml-1 text-muted tabular" aria-hidden>{idx + 1} / {filled.length}</span>
         {filled.length > 1 && (
           <div className="ml-auto flex">
-            <button type="button" onClick={() => go(-1)} aria-label="Aspek sebelumnya" className="pressable grid size-10 place-items-center rounded-none text-muted hover:bg-sunk"><ChevronLeft className="size-5" aria-hidden /></button>
-            <button type="button" onClick={() => go(1)} aria-label="Aspek berikutnya" className="pressable grid size-10 place-items-center rounded-none text-muted hover:bg-sunk"><ChevronRight className="size-5" aria-hidden /></button>
+            <button type="button" onClick={() => go(-1)} aria-label="Aspek sebelumnya" className="pressable grid size-10 place-items-center rounded-[var(--radius-control)] text-muted hover:bg-sunk"><ChevronLeft className="size-5" aria-hidden /></button>
+            <button type="button" onClick={() => go(1)} aria-label="Aspek berikutnya" className="pressable grid size-10 place-items-center rounded-[var(--radius-control)] text-muted hover:bg-sunk"><ChevronRight className="size-5" aria-hidden /></button>
           </div>
         )}
       </div>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
           key={zoomed}
-          className="grid touch-pan-y grid-cols-3 gap-px border border-rule bg-rule"
+          className={`${blockClass('aspect')} touch-pan-y`}
           role="group"
           aria-label={`Aspek ${aspect.title}`}
           drag={filled.length > 1 ? 'x' : false}

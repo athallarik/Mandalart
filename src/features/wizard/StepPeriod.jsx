@@ -1,6 +1,6 @@
-import { Segmented } from '@/components/ui/Segmented'
-import { Field, TextInput } from '@/components/ui/Field'
-import { formatDate } from '@/lib/format'
+import { Segmented } from '@/shared/ui/Segmented'
+import { Field, TextInput } from '@/shared/ui/Field'
+import { formatDate } from '@/shared/lib/format'
 import { PERIODS, periodEnd } from './wizardModel'
 
 export function StepPeriod({ draft, setDraft, error }) {

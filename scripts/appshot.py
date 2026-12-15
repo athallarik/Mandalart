@@ -11,7 +11,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': width, 'height': 844 if width < 600 else 900}, color_scheme=scheme, device_scale_factor=2 if width < 600 else 1)
     errs = []
     pg.on('console', lambda m: errs.append(m.text[:160]) if m.type == 'error' else None)
-    pg.goto(f'http://localhost:5199/app-harness.html?path={urllib.parse.quote(path)}{extra}')
+    pg.goto(f'http://localhost:5199/src/dev/app-harness.html?path={urllib.parse.quote(path)}{extra}')
     pg.wait_for_timeout(1200)
     if click:
         pg.locator(click).first.click(); pg.wait_for_timeout(700)

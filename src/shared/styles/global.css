@@ -1,0 +1,130 @@
+@import '@fontsource/anton';
+@import '@fontsource-variable/instrument-sans';
+@import './tokens.css';
+@import 'tailwindcss';
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-sunk: var(--surface-sunk);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-kon: var(--kon);
+  --color-kon-hover: var(--kon-hover);
+  --color-on-kon: var(--on-kon);
+  --color-kon-tint: var(--kon-tint);
+  --color-shu: var(--shu);
+  --color-shu-tint: var(--shu-tint);
+  --color-danger: var(--danger);
+  --color-level-0: var(--level-0);
+  --color-level-1: var(--level-1);
+  --color-level-2: var(--level-2);
+  --color-level-3: var(--level-3);
+  --color-level-4: var(--level-4);
+  --color-done: var(--done);
+  --color-done-strong: var(--done-strong);
+  --color-on-done: var(--on-done);
+  --color-done-tint: var(--done-tint);
+  --color-danger-rule: var(--danger-rule);
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-numeral: 'Anton', 'Instrument Sans Variable', sans-serif;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-cell: 8px;
+  --shadow-card: var(--shadow-card);
+  --color-on-shu: var(--on-shu);
+  --color-shu-hover: var(--shu-hover);
+  --shadow-float: var(--shadow-float);
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: 'ss01' 0;
+    letter-spacing: 0;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection { background: var(--kon-tint); color: var(--ink); }
+  html { background: var(--paper); }
+  :focus-visible { outline: 2px solid var(--kon); outline-offset: 2px; }
+  input, textarea, select { font-size: 16px; caret-color: var(--kon); }
+  .tabular { font-variant-numeric: tabular-nums; }
+  button { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  a { touch-action: manipulation; }
+  body { overscroll-behavior-y: none; }
+  button:disabled { cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+}
+
+@layer components {
+  .pressable { transition-property: transform, background-color, border-color, color; }
+  .pressable:active:not(:disabled) { transform: scale(0.97); }
+
+  .dialog-overlay { background: rgb(20 18 15 / 0.42); transition: opacity 200ms var(--ease-out); }
+  .dialog-overlay[data-state='closed'] { animation: fade-out 160ms var(--ease-out) forwards; }
+  @starting-style { .dialog-overlay[data-state='open'] { opacity: 0; } }
+
+  /* centered dialog */
+  .dialog-panel {
+    left: 50%; top: 50%; width: min(32rem, calc(100vw - 2rem));
+    transform: translate(-50%, -50%);
+    border-radius: var(--radius-panel);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+  .dialog-panel[data-state='closed'] { animation: dialog-out 160ms var(--ease-out) forwards; }
+  @starting-style { .dialog-panel[data-state='open'] { opacity: 0; transform: translate(-50%, -48%) scale(0.97); } }
+
+  /* bottom sheet on phones, centered dialog from md up */
+  .sheet-panel {
+    left: 0; right: 0; bottom: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .sheet-panel[data-state='closed'] { animation: sheet-out 220ms var(--ease-out) forwards; }
+  @starting-style { .sheet-panel[data-state='open'] { transform: translateY(100%); } }
+  @media (min-width: 768px) {
+    .sheet-panel {
+      left: 50%; right: auto; bottom: auto; top: 50%; width: min(32rem, calc(100vw - 2rem));
+      border-radius: var(--radius-panel); padding-bottom: 0;
+      transform: translate(-50%, -50%);
+      transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+    .sheet-panel[data-state='closed'] { animation: dialog-out 160ms var(--ease-out) forwards; }
+    @starting-style { .sheet-panel[data-state='open'] { opacity: 0; transform: translate(-50%, -48%) scale(0.97); } }
+  }
+
+}
+
+/* popover: scale from the trigger, fast out */
+.popover { transform-origin: var(--radix-popover-content-transform-origin); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+@starting-style { .popover[data-state='open'] { opacity: 0; transform: scale(0.96); } }
+.popover[data-state='closed'] { animation: popover-out 120ms var(--ease-out) forwards; }
+@keyframes popover-out { to { opacity: 0; transform: scale(0.97); } }
+
+/* Radix waits for animationend (not transitionend) before unmounting, so exits use keyframes. */
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes dialog-out { to { opacity: 0; transform: translate(-50%, -48%) scale(0.97); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+
+/* Grid entrance: one choreographed wave on first paint, non-uniform delays, never blocks input. */
+@keyframes cell-in { from { opacity: 0; transform: scale(0.94); } }
+.cell-in { animation: cell-in 420ms var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 80) * 7ms); }
+@media (prefers-reduced-motion: reduce) { .cell-in { animation: none; } }
+
+@layer components {
+  /* Display: Instrument Sans bold, tight. Numerals: Anton, like a wall-calendar date. */
+  .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; }
+  .numeral { font-family: var(--font-numeral); font-weight: 400; letter-spacing: 0; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .label { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-panel); box-shadow: var(--shadow-card); }
+  .sheet-head { background: var(--ink); color: var(--surface); height: 2.5rem; display: flex; align-items: center; justify-content: space-between; padding: 0 1.125rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+}

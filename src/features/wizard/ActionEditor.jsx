@@ -1,8 +1,8 @@
 import { useId } from 'react'
 import { Trash2 } from 'lucide-react'
-import { Segmented } from '@/components/ui/Segmented'
-import { inputClass } from '@/components/ui/Field'
-import { cn } from '@/lib/cn'
+import { Segmented } from '@/shared/ui/Segmented'
+import { inputClass } from '@/shared/ui/Field'
+import { cn } from '@/shared/lib/cn'
 import { TYPE_OPTIONS } from './wizardModel'
 
 const UNITS = ['menit', 'jam', 'halaman', 'km', 'kali', 'soal']

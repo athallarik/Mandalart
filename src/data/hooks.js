@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useSession } from '@/lib/session'
+import { useSession } from '@/shared/lib/session'
 import { todayInTz } from '@/domain/dates'
 import { allActions } from './mappers'
 import { deleteAccount, fetchProfile, updateProfile } from './profile'

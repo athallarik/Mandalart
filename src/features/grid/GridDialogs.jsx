@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/components/ui/Button'
-import { Dialog } from '@/components/ui/Dialog'
-import { Field, TextInput } from '@/components/ui/Field'
+import { Button } from '@/shared/ui/Button'
+import { Dialog } from '@/shared/ui/Dialog'
+import { Field, TextInput } from '@/shared/ui/Field'
 import { ActionEditor } from '@/features/wizard/ActionEditor'
 import { validateActionDraft } from '@/features/wizard/wizardModel'
 import { useCreateAction, useSaveAspect } from '@/data/hooks'
@@ -79,7 +79,7 @@ export function AspectSummaryDialog({ aspect, onClose, onRename, readOnly }) {
             <li key={c.action.id}>
               <button type="button" onClick={() => navigate(`/aksi/${c.action.id}`)}
                 className="pressable flex w-full items-center gap-3 rounded-[var(--radius-control)] px-2 py-2.5 text-left hover:bg-sunk">
-                <span data-hue={aspect.slot} data-level={c.level} className="dye size-4 shrink-0 rounded-none shadow-[inset_0_0_0_1px_var(--rule)]" aria-hidden />
+                <span data-hue={aspect.slot} data-level={c.level} className="dye size-4 shrink-0 rounded-[4px] shadow-[inset_0_0_0_1px_var(--rule)]" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{c.action.title}</span>
                 <span className="tabular text-sm text-muted">{c.pct == null ? '—' : `${Math.round(c.pct * 100)}%`}</span>
                 <ChevronRight className="size-4 text-muted" aria-hidden />

@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { addDays } from '@/domain/dates'
-import { Button } from '@/components/ui/Button'
-import { Dialog } from '@/components/ui/Dialog'
-import { Field, TextInput } from '@/components/ui/Field'
+import { Button } from '@/shared/ui/Button'
+import { Dialog } from '@/shared/ui/Dialog'
+import { Field, TextInput } from '@/shared/ui/Field'
 import { useRemoveAction, useSetTarget, useUpdateAction } from '@/data/hooks'
 
 export function EditActionDialog({ action, today, onClose }) {
@@ -37,7 +37,7 @@ export function EditActionDialog({ action, today, onClose }) {
     try {
       await remove.mutateAsync(action.id)
       toast.success('Aksi dihapus. Riwayatnya tetap tersimpan di arsip.')
-      navigate('/', { replace: true })
+      navigate('/grid', { replace: true })
     } catch { toast.error('Gagal menghapus. Coba lagi.') }
   }
 

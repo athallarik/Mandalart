@@ -4,9 +4,9 @@ import { addDays, maxDate } from '@/domain/dates'
 import { activeDates, streak as streakOf } from '@/domain/streak'
 import { allActions } from '@/data/mappers'
 import { useActiveMandalart, useLogs, useSuggestions, useSuggestionSync, useToday } from '@/data/hooks'
-import { useMediaQuery } from '@/lib/useMediaQuery'
-import { Page } from '@/components/Page'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { useMediaQuery } from '@/shared/lib/useMediaQuery'
+import { Page } from '@/shared/ui/Page'
+import { Skeleton } from '@/shared/ui/Skeleton'
 import { buildGridModel } from './gridModel'
 import { LOG_WINDOW_DAYS } from './layout'
 import { MandalartGrid } from './MandalartGrid'
@@ -14,9 +14,12 @@ import { MobileGrid } from './MobileGrid'
 import { GridHeader } from './GridHeader'
 import { SuggestionBanner } from './SuggestionBanner'
 import { TodayCard } from './TodayCard'
+import { QuickLog } from './QuickLog'
+import { growthOf } from '@/features/mascot/growth'
+import { TunasCard } from '@/features/mascot/TunasCard'
 import { AddActionDialog, AspectSummaryDialog, AspectTitleDialog } from './GridDialogs'
 import { isPeriodOver, periodSummary } from '@/domain/summary'
-import { Button } from '@/components/ui/Button'
+import { Button } from '@/shared/ui/Button'
 import { PeriodSummary } from '@/features/archive/PeriodSummary'
 import { ArchiveDialog } from '@/features/archive/ArchiveDialog'
 
@@ -41,6 +44,7 @@ export default function HomePage() {
     pending: new Map(pendingRows.map((s) => [s.action_id, s.kind])),
   }), [tree, logs.byAction, today, pendingRows])
   const streak = useMemo(() => (tree ? streakOf(activeDates(logs.data ?? [], allActions(tree)), today) : 0), [tree, logs.data, today])
+  const growth = useMemo(() => growthOf(tree, logs.data, today), [tree, logs.data, today])
 
   const summary = over && fullLogs.data ? periodSummary(tree, fullLogs.byAction, { ...tree, today }) : null
 
@@ -63,8 +67,8 @@ export default function HomePage() {
     : <MobileGrid model={model} zoomed={zoomed} setZoomed={setZoomed} readOnly={over} {...handlers} />
 
   return (
-    <Page width="max-w-[84rem]">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
+    <Page width="max-w-[85rem]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-5 lg:col-start-1">
           <GridHeader tree={tree} today={today} />
           <div className="flex flex-col gap-4 lg:hidden">
@@ -73,7 +77,7 @@ export default function HomePage() {
           </div>
           {over && (
             <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-3 rounded-[var(--radius-panel)] border border-kon/30 bg-kon-tint p-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-3 rounded-[var(--radius-panel)] border-2 border-kon bg-surface p-4 sm:flex-row sm:items-center">
                 <p className="flex-1"><span className="font-bold">Periode ini sudah selesai.</span> <span className="text-muted">Lihat ringkasannya, lalu mulai Mandalart berikutnya.</span></p>
                 <Button onClick={() => setDialog({ kind: 'archive' })}>Arsipkan & mulai baru</Button>
               </div>
@@ -83,9 +87,11 @@ export default function HomePage() {
           {grid}
           <Legend />
         </div>
-        <aside className="hidden flex-col gap-4 lg:sticky lg:top-20 lg:flex lg:self-start">
+        <aside className="hidden flex-col gap-4 lg:sticky lg:top-24 lg:flex lg:self-start">
           {!over && <TodayCard model={model} streak={streak} today={today} />}
+          {!over && <QuickLog tree={tree} logsByAction={logs.byAction} today={today} />}
           {!over && <SuggestionBanner items={banner} />}
+          <TunasCard growth={growth} />
           {!over && (
             <Button variant="quiet" size="sm" className="self-start" onClick={() => setDialog({ kind: 'archive', early: true })}>Akhiri periode lebih awal</Button>
           )}
@@ -110,13 +116,13 @@ export default function HomePage() {
 
 function Legend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-rule pt-3 text-muted">
-      <span className="label flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
+      <span className="flex items-center gap-2">
         Konsistensi 7 hari
-        <span className="flex" aria-hidden>{[1, 2, 3, 4].map((l) => <span key={l} data-level={l} className="dye size-3" />)}</span>
-        <span className="sr-only">: makin gelap makin konsisten</span>
+        <span className="flex gap-0.5" aria-hidden>{[1, 2, 3, 4].map((l) => <span key={l} data-level={l} className="dye size-3 rounded-[3px]" />)}</span>
+        <span className="sr-only">: makin hijau makin konsisten</span>
       </span>
-      <span className="label flex items-center gap-2"><svg viewBox="0 0 14 14" className="size-3" aria-hidden><rect width="14" height="14" fill="var(--shu)" /></svg>Tercapai hari ini</span>
+      <span className="flex items-center gap-2"><span className="size-3 rounded-[3px] shadow-[inset_0_0_0_2px_var(--done)]" aria-hidden />Tercapai hari ini</span>
     </div>
   )
 }
